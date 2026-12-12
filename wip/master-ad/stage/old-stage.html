@@ -1,0 +1,314 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Brico;font-weight:500;src:url(../assets/bricolage-grotesque-latin-500-normal.woff2)}
+@font-face{font-family:Brico;font-weight:700;src:url(../assets/bricolage-grotesque-latin-700-normal.woff2)}
+@font-face{font-family:Brico;font-weight:800;src:url(../assets/bricolage-grotesque-latin-800-normal.woff2)}
+@font-face{font-family:InterL;font-weight:500;src:url(../assets/inter-latin-500-normal.woff2)}
+@font-face{font-family:InterL;font-weight:600;src:url(../assets/inter-latin-600-normal.woff2)}
+@font-face{font-family:InterL;font-weight:700;src:url(../assets/inter-latin-700-normal.woff2)}
+:root{--ink:#060A17;--or:#FF6A1A;--mist:#9DAACB}
+html,body{margin:0;background:#060A17}
+#cv{position:relative;width:1080px;height:1920px;overflow:hidden;background:#060A17;font-family:Brico,sans-serif;color:#fff}
+#bg{position:absolute;inset:0}
+#grain{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
+#view{position:absolute;inset:0}
+#world{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+.lap{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:540px 1250px}
+.lap .lidwrap{position:absolute;left:52px;top:618px;width:976px;height:628px;perspective:2200px;perspective-origin:50% 120%}
+.lap .lid{position:absolute;inset:0;transform-origin:50% 100%;border-radius:30px 30px 6px 6px;background:linear-gradient(180deg,#1a1d26,#0c0e14);box-shadow:0 0 0 1.5px rgba(255,255,255,.09) inset,0 40px 90px rgba(0,0,0,.65),0 0 140px rgba(61,107,255,.10)}
+.lap .cam{position:absolute;left:50%;top:8px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#2a2f3c}
+.lap .scr{position:absolute;left:18px;top:22px;width:940px;height:587.5px;overflow:hidden;border-radius:6px;background:#f3efe9}
+.scr img{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.scr .dim{position:absolute;inset:0;background:#000;pointer-events:none}
+.scr .wipe{position:absolute;inset:0}
+.scr .wipe img{position:absolute;left:0;top:0;width:100%;height:100%}
+.scr .sheen{position:absolute;top:-20%;height:140%;width:120px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);mix-blend-mode:screen}
+.lap .base{position:absolute;left:8px;top:1244px;width:1064px;height:26px;border-radius:2px 2px 22px 22px;background:linear-gradient(180deg,#3b404d 0%,#23262f 35%,#121419 100%);box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.lap .notch{position:absolute;left:50%;top:0;width:150px;height:9px;margin-left:-75px;border-radius:0 0 10px 10px;background:#181b22}
+.phone{position:absolute;width:454px;height:955px;border-radius:66px;background:linear-gradient(160deg,#2a2e39,#0d0f15 60%);box-shadow:0 0 0 2px rgba(255,255,255,.10) inset,0 50px 110px rgba(0,0,0,.7),0 0 120px rgba(124,92,255,.12);transform-origin:50% 50%}
+.phone .scr{position:absolute;left:12px;top:12px;width:430px;height:931px;border-radius:54px;overflow:hidden;background:#000}
+.phone .btn{position:absolute;right:-3px;top:210px;width:4px;height:90px;border-radius:2px;background:#2b2f3a}
+.splash{position:absolute;inset:0;background:#0A0816;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
+.splash img{position:static!important;width:148px!important;height:148px!important;border-radius:34px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.splash b{font:600 30px/1.2 InterL,sans-serif;color:#fff;letter-spacing:-.2px}
+#fx{position:absolute;inset:0;pointer-events:none}
+#scrim{position:absolute;left:0;right:0;top:0;height:600px;background:linear-gradient(180deg,rgba(6,10,23,.96) 0%,rgba(6,10,23,.88) 72%,rgba(6,10,23,0) 100%);pointer-events:none}
+#scrimB{position:absolute;left:0;right:0;bottom:0;height:420px;background:linear-gradient(0deg,rgba(6,10,23,.85),rgba(6,10,23,0));pointer-events:none}
+#pill{position:absolute;left:50%;top:150px;transform:translateX(-50%);display:flex;align-items:center;gap:16px;height:68px;padding:0 30px 0 20px;border-radius:40px;background:rgba(10,14,30,.72);border:1.5px solid rgba(255,255,255,.13);white-space:nowrap;font:700 31px/1 Brico;letter-spacing:.2px}
+#pill img{width:36px;height:38px}
+#pill em,#head em,#end em,.lbl em{font-style:normal;color:var(--or)}
+#head{position:absolute;left:40px;right:40px;top:262px;text-align:center;font:800 90px/1.03 Brico;letter-spacing:-2px;text-shadow:0 6px 40px rgba(0,0,0,.55)}
+#head .ln{display:block;white-space:nowrap}
+#head .w{display:inline-block;will-change:transform,opacity}
+#cursor{position:absolute;left:0;top:0;width:44px;height:44px;transform-origin:4px 4px}
+#cursor svg{width:44px;height:52px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.ring{position:absolute;border-radius:50%;border:4px solid rgba(255,255,255,.9);box-shadow:0 0 24px rgba(255,255,255,.4)}
+.touch{position:absolute;border-radius:50%;background:rgba(255,255,255,.42);box-shadow:0 0 0 3px rgba(255,255,255,.75),0 8px 30px rgba(0,0,0,.35)}
+#chips{position:absolute;left:50%;top:1340px;transform:translateX(-50%);display:flex;gap:0;padding:8px;border-radius:44px;background:rgba(12,16,34,.8);border:1.5px solid rgba(255,255,255,.14)}
+#chips span{position:relative;z-index:1;display:block;width:220px;text-align:center;font:700 34px/72px Brico;color:rgba(255,255,255,.62)}
+#chips span.on{color:#fff}
+#chips i{position:absolute;top:8px;left:8px;width:220px;height:72px;border-radius:36px;background:var(--or);box-shadow:0 8px 30px rgba(255,106,26,.45)}
+.lbl{position:absolute;left:50%;top:1488px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;height:62px;padding:0 28px 0 20px;border-radius:36px;background:rgba(12,16,34,.82);border:1.5px solid rgba(255,255,255,.14);white-space:nowrap;font:700 32px/1 Brico}
+.lbl i{width:22px;height:22px;border-radius:50%}
+#end{position:absolute;inset:0;text-align:center}
+#end .mark{position:absolute;left:50%;top:430px;width:360px;margin-left:-180px}
+#end .word{position:absolute;left:50%;top:870px;transform:translateX(-50%);display:flex;align-items:flex-start}
+#end .word img{width:690px}
+#end .word sup{font:700 34px/1 Brico;margin:4px 0 0 4px;color:#fff}
+#end .tag{position:absolute;left:0;right:0;top:1020px;font:800 66px/1.1 Brico;letter-spacing:-1.2px}
+#end .cta{position:absolute;left:50%;top:1150px;transform:translateX(-50%);height:106px;padding:0 50px;border-radius:60px;background:var(--or);display:flex;align-items:center;font:800 46px/1 Brico;white-space:nowrap;box-shadow:0 16px 60px rgba(255,106,26,.5)}
+#end .fine{position:absolute;left:0;right:0;top:1300px;font:600 34px/1.35 Brico;color:#C9D2EA}
+</style></head>
+<body><div id="cv">
+<div id="bg"></div><div id="grain"></div>
+<div id="view"><div id="world">
+  <div class="lap" id="lap"><div class="lidwrap"><div class="lid" id="lid"><div class="cam"></div><div class="scr" id="lscr"><img id="lA"><img id="lB"><div class="wipe" id="lW"><img id="lWi"></div><div class="sheen" id="lS"></div><div class="dim" id="lD"></div></div></div></div><div class="base" id="lbase"><div class="notch"></div></div></div>
+  <div class="phone" id="ph"><div class="scr" id="pscr"><img id="pA"><img id="pB"><div class="splash" id="spl"><img src="../assets/fret-icon.png"><b>Fretlight Guitar School</b></div></div><div class="btn"></div></div>
+  <div class="phone" id="f1"><div class="scr"><img></div></div>
+  <div class="phone" id="f2"><div class="scr"><img></div></div>
+  <div class="phone" id="f3"><div class="scr"><img></div></div>
+</div></div>
+<canvas id="fx" width="1080" height="1920"></canvas>
+<div id="taps"></div>
+<div id="cursor"><svg viewBox="0 0 22 26"><path d="M2 2 L2 20 L6.6 15.8 L9.6 22.6 L12.6 21.3 L9.7 14.6 L16 14.6 Z" fill="#fff" stroke="#0b0f1c" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+<div id="scrimB"></div>
+<div id="pill"><img src="../assets/deedmade-mark.svg"><span id="pillT"></span></div>
+<div id="head"></div>
+<div id="chips"><i id="chipT"></i><span>Editorial</span><span>Clean</span><span>Bold</span></div>
+<div class="lbl" id="lbl"><i id="lblDot"></i><span id="lblT"></span></div>
+<div id="end"><img class="mark" src="../assets/deedmade-mark.svg"><div class="word"><img src="../assets/deedmade-logo-white.svg"><sup>™</sup></div><div class="tag" id="endTag"></div><div class="cta">Build yours free · deedmade.com</div><div class="fine">$2,499 once · 0% of your sales<br>no monthly fee required</div></div>
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, p) => a + (b - a) * p;
+const E = { lin: (p) => p, out: (p) => 1 - Math.pow(1 - p, 3), io: (p) => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2, out5: (p) => 1 - Math.pow(1 - p, 5), back: (p) => { const c = 1.6; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); } };
+// piecewise keyframes: keys [[t, v|[v...]], ...]; each segment eased with `ez` (or a per-key easing as 3rd element)
+function kf(t, keys, ez = E.io) {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) if (t <= keys[i][0]) { const [a, va] = keys[i - 1], [b, vb, e2] = keys[i]; const p = (e2 || ez)(clamp((t - a) / (b - a))); return Array.isArray(va) ? va.map((v, k) => lerp(v, vb[k], p)) : lerp(va, vb, p); }
+  return keys[keys.length - 1][1];
+}
+// frame remap for a take: [[t, frame], ...] linear
+const fr = (t, keys) => Math.round(kf(t, keys, E.lin));
+const T = (name, f) => `../takes/${name}/f${String(Math.max(0, f)).padStart(5, "0")}.jpg`;
+let pending = [];
+function img(el, src) { if (!src) { el.style.visibility = "hidden"; return; } el.style.visibility = "visible"; if (el._s !== src) { el._s = src; el.src = src; pending.push(el.decode().catch(() => {})); } }
+function show(el, o) { el.style.opacity = o; el.style.display = o <= 0.001 ? "none" : "block"; }
+function showF(el, o) { el.style.opacity = o; el.style.display = o <= 0.001 ? "none" : "flex"; }
+
+/* background: navy with drifting blue/purple and orange glows */
+function bg(t, warm = 0) {
+  const a = Math.sin(t * .35) * 40, b = Math.cos(t * .28) * 50;
+  $("#bg").style.background = `radial-gradient(640px 640px at ${250 + a}px ${430 + b}px, rgba(61,107,255,.34), transparent 70%),` +
+    `radial-gradient(560px 560px at ${880 - a}px ${300 - b * .5}px, rgba(124,92,255,.20), transparent 70%),` +
+    `radial-gradient(720px 620px at ${820 + b * .6}px ${1520 + a}px, rgba(255,106,26,${.30 + warm}), transparent 70%),` +
+    `radial-gradient(520px 520px at ${180 - b * .4}px ${1580 - a}px, rgba(0,166,255,.14), transparent 70%), #060A17`;
+}
+/* camera: world point (x, y) at canvas (540, fy), zoom z */
+let CAM = { x: 540, y: 960, z: 1, fy: 960 };
+function camera(c) { CAM = { x: c[0], y: c[1], z: c[2], fy: c[3] || 960 }; { const m = clamp((c[2] - 1.08) / .25), a = lerp(300, 455, m), b = lerp(420, 585, m); $("#view").style.webkitMaskImage = `linear-gradient(180deg, transparent 0px, transparent ${a}px, #000 ${b}px)`; } $("#world").style.transform = `translate(${540 - c[0] * c[2]}px, ${CAM.fy - c[1] * c[2]}px) scale(${c[2]})`; }
+const toCanvas = (wx, wy) => [540 + (wx - CAM.x) * CAM.z, CAM.fy + (wy - CAM.y) * CAM.z];
+// device screen coordinates -> world
+const LS = 940 / 1440, LX = 70, LY = 640;
+const L = (x, y) => [LX + x * LS, LY + y * LS];
+let PX = 313, PY = 498; const PS = 430 / 390;
+const P = (x, y) => [PX + 12 + x * PS, PY + 12 + y * PS];
+/* headline: "line one|*orange words*" */
+let headKey = null;
+function headline(t, list) {
+  const h = list.find((x) => t >= x.a - 0.01 && t < x.b);
+  const el = $("#head");
+  if (!h) { el.style.display = "none"; return; }
+  el.style.display = "block";
+  if (headKey !== h) { headKey = h; el.innerHTML = h.h.split("|").map((ln) => '<span class="ln">' + ln.replace(/\*([^*]+)\*/g, (m, x) => x.split(" ").map((w) => "\u0001" + w).join(" ")).split(" ").map((w) => '<span class="w">' + (w[0] === "\u0001" ? "<em>" + w.slice(1) + "</em>" : w) + "</span>").join(" ") + "</span>").join(""); }
+  const ws = el.querySelectorAll(".w"); const st = h.top || 262; el.style.top = st + "px"; el.style.fontSize = (h.fs || 90) + "px";
+  ws.forEach((w, i) => {
+    const p = E.out(clamp((t - (h.a + i * (h.stag || .055))) / .36)), q = h.keep ? 0 : E.io(clamp((t - (h.b - .2)) / .2));
+    w.style.opacity = p * (1 - q); w.style.transform = `translateY(${(1 - p) * 38 - q * 20}px) scale(${.94 + .06 * p})`;
+  });
+}
+/* cursor and taps, given in world coordinates */
+function cursor(t, keys, clicks) {
+  const c = $("#cursor"); if (!keys) { c.style.display = "none"; return; }
+  const o = kf(t, keys.map((k) => [k[0], k[3]]), E.lin); if (o <= 0) { c.style.display = "none"; return; }
+  const [wx, wy] = kf(t, keys.map((k) => [k[0], [k[1], k[2]]]));
+  const [cx, cy] = toCanvas(wx, wy); let s = 1;
+  for (const ck of clicks || []) { const d = t - ck; if (d > -0.08 && d < 0.14) s = Math.min(s, 1 - 0.18 * Math.sin(clamp((d + .08) / .22) * Math.PI)); }
+  c.style.display = "block"; c.style.opacity = o; c.style.transform = `translate(${cx - 4}px, ${cy - 4}px) scale(${s})`;
+}
+function rings(t, list, touch) { // list: [[t, wx, wy]]
+  let html = "";
+  for (const [a, wx, wy] of list) { const d = t - a; if (d < -0.12 || d > 0.6) continue; const [cx, cy] = toCanvas(wx, wy);
+    if (touch && d < 0.22) { const p = clamp((d + .12) / .12), q = clamp((d - .1) / .12); const r = 34 * (0.7 + 0.3 * p); html += `<div class="touch" style="left:${cx - r}px;top:${cy - r}px;width:${2 * r}px;height:${2 * r}px;opacity:${p * (1 - q)}"></div>`; }
+    if (d >= 0) { const p = E.out(clamp(d / .55)); const r = 20 + 70 * p; html += `<div class="ring" style="left:${cx - r}px;top:${cy - r}px;width:${2 * r}px;height:${2 * r}px;opacity:${(1 - p) * .9}"></div>`; } }
+  $("#taps").innerHTML = html;
+}
+/* confetti burst from a world point at time a */
+function confetti(t, bursts) {
+  const cv = $("#fx"), g = cv.getContext("2d"); g.clearRect(0, 0, 1080, 1920);
+  for (const [a, wx, wy, n] of bursts) { const d = t - a; if (d < 0 || d > 2.2) continue; const [ox, oy] = toCanvas(wx, wy);
+    let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; const cols = ["#3D6BFF", "#00A6FF", "#FF6A1A", "#FFD166", "#FFFFFF", "#22C55E"];
+    for (let i = 0; i < (n || 90); i++) { const ang = -Math.PI / 2 + (rnd() - .5) * 2.4, sp = 700 + rnd() * 900, vx = Math.cos(ang) * sp, vy = Math.sin(ang) * sp, rot = rnd() * 6, vr = (rnd() - .5) * 14, w = 10 + rnd() * 12, hh = 6 + rnd() * 8, col = cols[i % cols.length];
+      const drag = Math.exp(-d * 1.6), x = ox + vx * (1 - drag) / 1.6, y = oy + vy * (1 - drag) / 1.6 + 520 * d * d, al = clamp(1 - (d - 1.4) / .8);
+      g.save(); g.globalAlpha = al; g.translate(x, y); g.rotate(rot + vr * d); g.fillStyle = col; g.fillRect(-w / 2, -hh / 2, w, hh * Math.abs(Math.cos(d * 6 + i))); g.restore(); } }
+}
+function pill(t, txt, out) { $("#pillT").innerHTML = txt; const o = clamp(1 - (t - out) / .3); const el = $("#pill"); el.style.opacity = o; el.style.display = o > 0 ? "flex" : "none"; }
+function endcard(t, a, tag) {
+  const el = $("#end"); if (t < a) { el.style.display = "none"; return; } el.style.display = "block"; $("#endTag").innerHTML = tag;
+  const st = (d, el2, dy = 40, dur = .5) => { const p = E.out(clamp((t - a - d) / dur)); el2.style.opacity = p; return p; };
+  const pm = E.back(clamp((t - a) / .55)); const m = el.querySelector(".mark"); m.style.opacity = clamp((t - a) / .25); m.style.transform = `scale(${.7 + .3 * pm})`;
+  const w = el.querySelector(".word"), p1 = st(.22, w); w.style.transform = `translateX(-50%) translateY(${(1 - p1) * 30}px)`;
+  const g = el.querySelector(".tag"), p2 = st(.42, g); g.style.transform = `translateY(${(1 - p2) * 30}px)`;
+  const c = el.querySelector(".cta"), p3 = st(.66, c); const pulse = 1 + 0.025 * Math.sin(Math.max(0, t - a - 1.4) * 4.2); c.style.transform = `translateX(-50%) translateY(${(1 - p3) * 30}px) scale(${pulse})`;
+  const f = el.querySelector(".fine"), p4 = st(.9, f); f.style.transform = `translateY(${(1 - p4) * 24}px)`;
+}
+function phoneAt(el, x, y, s = 1, extra = "") { el.style.left = x + "px"; el.style.top = y + "px"; el.style.transform = `scale(${s}) ${extra}`; }
+
+/* ============================== VIDEO 1: Your business, one look ============================== */
+const V1 = {
+  dur: 24.0, scenes: [0, 2.5, 5.0, 8.6, 11.6, 15.2, 18.8, 24.0],
+  heads: [
+    { a: -0.32, b: 2.5, h: "Your whole business.|*One look.*", stag: .07 },
+    { a: 2.5, b: 5.0, h: "Your day,|*at a glance.*" },
+    { a: 5.0, b: 7.0, h: "Type what|*you want to do.*" },
+    { a: 7.0, b: 8.6, h: "It takes you|*straight there.*" },
+    { a: 8.6, b: 11.6, h: "Step by step|to *launched.*" },
+    { a: 11.6, b: 15.2, h: "Three styles.|*One tap.*" },
+    { a: 15.2, b: 18.8, h: "Same portal.|*In your pocket.*" },
+  ],
+  render(t) {
+    bg(t, t > 18.8 ? .06 : 0);
+    pill(t, "Deedmade™ · <em>New</em> Owner’s Portal", 18.7);
+    headline(t, this.heads);
+    const lap = $("#lap"), lid = $("#lid"), ph = $("#ph");
+    ["#f1", "#f2", "#f3"].forEach((s) => $(s).style.display = "none"); $("#lbl").style.display = "none"; $("#spl").style.display = "none";
+    // --- laptop entrance and lid
+    const rise = E.out(clamp(t / .8)), open = E.out(clamp((t - .12) / .95));
+    lid.style.transform = `rotateX(${-84 * (1 - open)}deg)`;
+    $("#lD").style.opacity = clamp(1 - (t - .55) / .6) * .92;
+    let lt = `translateY(${(1 - rise) * 140}px) scale(${.93 + .07 * rise})`;
+    // S6: the laptop steps back, the phone comes forward
+    const back = E.io(clamp((t - 15.2) / .7)); if (back > 0) lt += ` translate(${-330 * back}px, ${-60 * back}px) scale(${1 - .36 * back})`;
+    lap.style.transform = lt; lap.style.opacity = t < 15.2 ? 1 : 1 - .5 * back; lap.style.filter = back > 0 ? `blur(${2.5 * back}px) brightness(${1 - .3 * back})` : "none";
+    // --- laptop screen content
+    const A = $("#lA"), B = $("#lB"), Wl = $("#lW"), Wi = $("#lWi"), Sh = $("#lS");
+    Wl.style.display = "none"; Sh.style.display = "none"; B.style.opacity = 0;
+    if (t < 5.0) img(A, T("p_home", 0));
+    else if (t < 8.6) img(A, T("p_ask", fr(t, [[5.0, 2], [5.3, 11], [6.3, 35], [6.97, 57], [7.0, 58], [8.0, 88], [8.6, 95]])));
+    else if (t < 11.6) { img(A, T("p_launch", fr(t, [[8.6, 0], [9.07, 14], [9.73, 34], [11.6, 83]])));
+      const x = clamp((t - 8.6) / .28); if (x < 1) { img(B, T("p_ask", 95)); B.style.opacity = 1 - E.io(x); } }
+    else {
+      const seq = [["editorial", 11.6], ["clean", 12.8], ["bold", 14.0]]; let cur = 0; for (let i = 0; i < 3; i++) if (t >= seq[i][1]) cur = i;
+      img(A, T("p_style_" + seq[cur][0], 0));
+      const x = clamp((t - 11.6) / .3); if (x < 1) { img(B, T("p_launch", 83)); B.style.opacity = 1 - E.io(x); }
+      // the wipe into the next style: the new one sweeps in from the left behind a bright edge
+      for (let i = 1; i < 3; i++) { const d = (t - seq[i][1]) / .34; if (d >= 0 && d < 1) { img(A, T("p_style_" + seq[i - 1][0], 0)); Wl.style.display = "block"; img(Wi, T("p_style_" + seq[i][0], 0)); const p = E.io(d); Wl.style.clipPath = `polygon(0 0, ${p * 125}% 0, ${p * 125 - 18}% 100%, 0 100%)`; Sh.style.display = "block"; Sh.style.left = (p * 1175 - 120) + "px"; } }
+    }
+    // --- phone (S6)
+    if (t >= 15.2 && t < 19.4) {
+      ph.style.display = "block"; PX = 383; PY = 490;
+      const pin = E.out(clamp((t - 15.25) / .65)), pout = E.io(clamp((t - 18.8) / .45));
+      phoneAt(ph, PX, PY + (1 - pin) * 900 + pout * 120, 1 - .1 * pout, `rotate(${(1 - pin) * 10}deg)`); ph.style.opacity = 1 - pout;
+      img($("#pA"), T("pp_scroll", fr(t, [[15.2, 0], [15.9, 0], [16.3, 24], [18.3, 84], [18.8, 95]]))); $("#pB").style.visibility = "hidden";
+    } else ph.style.display = "none";
+    // --- camera
+    camera(kf(t, [
+      [0, [540, 905, 1.02, 960]], [2.5, [540, 900, 1.07, 960]],
+      [3.25, [...L(600, 178), 1.78, 960]], [5.0, [...L(600, 182), 1.86, 960]],
+      [5.5, [...L(600, 330), 1.62, 960]], [6.97, [...L(600, 332), 1.66, 960]],
+      [7.45, [...L(700, 250), 1.42, 960]], [8.6, [...L(700, 255), 1.47, 960]],
+      [8.95, [...L(760, 470), 1.13, 960]], [9.2, [...L(800, 470), 1.13, 960]], [9.75, [...L(768, 150), 1.24, 760]], [11.6, [...L(768, 154), 1.30, 760]],
+      [12.0, [...L(720, 420), 1.1, 960]], [15.2, [...L(720, 430), 1.14, 960]],
+      [15.9, [560, 960, 1.0, 960]], [18.8, [560, 960, 1.03, 960]], [24, [560, 960, 1.03, 960]],
+    ]));
+    if (t > 18.8) { const o = 1 - E.io(clamp((t - 18.8) / .45)); $("#world").style.opacity = o; } else $("#world").style.opacity = 1;
+    // --- cursor (ask bar click; the welcome-emails switch)
+    if (t >= 5.0 && t < 5.7) cursor(t, [[5.0, ...L(760, 430), 0], [5.05, ...L(760, 430), 1], [5.13, ...L(470, 304), 1], [5.45, ...L(470, 304), 1], [5.7, ...L(470, 304), 0]], [5.133]);
+    else if (t >= 8.6 && t < 9.6) cursor(t, [[8.6, ...L(900, 560), 0], [8.7, ...L(900, 560), 1], [9.03, ...L(1327, 820), 1], [9.35, ...L(1327, 820), 1], [9.6, ...L(1327, 820), 0]], [9.07]);
+    else cursor(t, null);
+    rings(t, [[5.133, ...L(470, 304)], [9.07, ...L(1327, 820)]], false);
+    confetti(t, [[9.78, ...L(208, 99), 110]]);
+    // --- style chips
+    const ch = $("#chips"); if (t >= 11.6 && t < 15.25) { const o = E.out(clamp((t - 11.75) / .3)) * clamp((15.25 - t) / .25); ch.style.display = "flex"; ch.style.opacity = o; ch.style.transform = `translateX(-50%) translateY(${(1 - o) * 30}px)`;
+      const pos = kf(t, [[11.6, 0], [12.72, 0], [12.98, 1], [13.92, 1], [14.18, 2]]); $("#chipT").style.transform = `translateX(${pos * 220}px)`;
+      ch.querySelectorAll("span").forEach((s, i) => s.classList.toggle("on", Math.round(pos) === i)); } else ch.style.display = "none";
+    endcard(t, 18.95, "Your business. <em>One look.</em>");
+  },
+  sfx: { ticks: [...Array(12)].map((_, i) => 5.3 + i / 12), clicks: [5.133, 9.07], chime: 9.75, swish: [12.8, 14.0], whoosh: [15.25], land: 18.95 },
+};
+
+/* ============================== VIDEO 2: Your members open your app ============================== */
+const SLOT = [75, 806], BOOK = [195, 678];
+const BR = [["m_home_live", "Fretlight Guitar School", "#B49CFF"], ["b_JUNIPER", "Juniper Flow Yoga", "#9A5A3C"], ["b_STEADY", "Steady Hand Barber Academy", "#E5583E"], ["b_PLAYBOOK", "PLAYBOOK FC", "#22C55E"]];
+const V2 = {
+  dur: 24.2, scenes: [0, 2.6, 4.8, 6.8, 8.8, 12.4, 15.0, 19.8, 24.2],
+  heads: [
+    { a: -0.32, b: 2.6, h: "Your members open|*your app.*", stag: .07 },
+    { a: 2.6, b: 4.8, h: "What’s next|*comes first.*" },
+    { a: 4.8, b: 6.8, h: "Or straight back|*to lesson 2.*" },
+    { a: 6.8, b: 8.8, h: "Every place,|*one tap away.*" },
+    { a: 8.8, b: 12.4, h: "Book a *1:1*|in seconds." },
+    { a: 12.4, b: 15.0, h: "Their *community*,|right inside." },
+    { a: 15.0, b: 19.8, h: "Your name, your logo,|*your colours.*" },
+  ],
+  render(t) {
+    bg(t, t > 19.8 ? .06 : 0);
+    pill(t, "Deedmade™ · <em>Your</em> members app", 19.7);
+    headline(t, this.heads);
+    $("#lap").style.display = "none"; $("#chips").style.display = "none";
+    const ph = $("#ph"), A = $("#pA"), B = $("#pB"), spl = $("#spl"); PX = 313; PY = 498;
+    ph.style.display = "block"; B.style.visibility = "hidden"; B.style.opacity = 1; A.style.opacity = 1; A.style.transform = "none";
+    // entrance
+    const rise = E.out(clamp(t / .75));
+    let ptf = `translateY(${(1 - rise) * 180}px) scale(${.92 + .08 * rise})`, pS = 1, pX = PX, pY = PY, pO = 1;
+    // content
+    if (t < 2.6) {
+      img(A, T("m_home_live", 0)); const o = E.out(clamp((t - 1.0) / .45)); A.style.opacity = o; A.style.transform = `scale(${1.08 - .08 * o})`;
+      spl.style.display = o >= 1 ? "none" : "flex"; spl.style.opacity = 1 - E.io(clamp((t - 1.12) / .3)); spl.querySelector("img").style.transform = `scale(${1 + .35 * o})`;
+    } else { spl.style.display = "none";
+      if (t < 4.8) img(A, T("m_home_live", 0));
+      else if (t < 8.8) { img(A, T("m_home_cont", 0)); const x = clamp((t - 4.8) / .35); if (x < 1) { img(B, T("m_home_live", 0)); B.style.opacity = 1 - E.io(x); } }
+      else if (t < 12.4) { img(A, T("m_calls", fr(t, [[8.8, 2], [8.967, 8], [9.5, 26], [9.85, 56], [10.9, 82], [11.2, 92], [12.4, 131]]))); const x = clamp((t - 8.8) / .3); if (x < 1) { img(B, T("m_home_cont", 0)); B.style.opacity = 1 - E.io(x); } }
+      else if (t < 15.0) { img(A, T("m_comm", fr(t, [[12.4, 0], [15.0, 78]]))); const x = clamp((t - 12.4) / .3); if (x < 1) { img(B, T("m_calls", 123)); B.style.opacity = 1 - E.io(x); } }
+      else { // the brand flip
+        const flips = [15.0, 15.95, 16.9, 17.85]; let k = 0; for (let i = 0; i < 4; i++) if (t >= flips[i]) k = i;
+        img(A, T(BR[k][0], 0)); if (t < 15.3) { img(B, T("m_comm", 78)); B.style.opacity = 1 - E.io(clamp((t - 15.0) / .3)); }
+        for (let i = 1; i < 4; i++) { const d = t - flips[i]; if (d > -.14 && d < .14) { const ang = d < 0 ? 90 * E.io(clamp((d + .14) / .14)) : 90 * (1 - E.io(clamp(d / .14))); ptf += ` perspective(1600px) rotateY(${ang}deg)`; if (d < 0) img(A, T(BR[i - 1][0], 0)); } }
+        // label under the phone
+        const lb = $("#lbl"); const lo = clamp((t - 15.15) / .25) * clamp((18.75 - t) / .2); lb.style.display = lo > 0 ? "flex" : "none"; lb.style.opacity = lo; $("#lblT").textContent = BR[k][1]; $("#lblDot").style.background = BR[k][2];
+        // fan out: four businesses side by side
+        const fan = E.io(clamp((t - 18.75) / .7));
+        if (fan > 0) { const cx = [175.5, 418.5, 661.5, 904.5], s = .5, vt = 700;
+          pX = lerp(PX, cx[3] - 113.5, fan); pY = lerp(PY, vt, fan); pS = lerp(1, s, fan);
+          [["#f1", 0], ["#f2", 1], ["#f3", 2]].forEach(([sel, i]) => { const f = $(sel); f.style.display = "block"; const d = E.out(clamp((t - 18.85 - i * .08) / .6)); img(f.querySelector("img"), T(BR[i][0], 0)); phoneAt(f, cx[i] - 227, vt - 238.75 + (1 - d) * 160, s); f.style.opacity = d; });
+          img(A, T(BR[3][0], 0)); }
+        else ["#f1", "#f2", "#f3"].forEach((s) => $(s).style.display = "none");
+      }
+    }
+    if (t < 15.0) ["#f1", "#f2", "#f3"].forEach((s) => $(s).style.display = "none"), $("#lbl").style.display = "none";
+    // end card: everything drops away
+    if (t > 19.8) { const o = 1 - E.io(clamp((t - 19.8) / .45)); $("#world").style.opacity = o; } else $("#world").style.opacity = 1;
+    phoneAt(ph, pX, pY, pS, ptf); ph.style.opacity = pO;
+    if (t >= 18.75) { ph.style.transformOrigin = "0 0"; ph.style.transform = `translate(${0}px,0) scale(${pS})`; } else ph.style.transformOrigin = "50% 50%";
+    // camera (phone screen coordinates via P)
+    camera(kf(t, [
+      [0, [540, 975, .98, 960]], [2.6, [540, 975, 1.02, 960]],
+      [3.2, [...P(195, 182), 1.72, 1000]], [4.8, [...P(195, 186), 1.8, 1000]],
+      [5.3, [...P(195, 205), 1.6, 1000]], [6.8, [...P(195, 210), 1.66, 1000]],
+      [7.3, [...P(195, 455), 1.78, 1000]], [8.8, [...P(195, 460), 1.86, 1000]],
+      [9.15, [540, 975, 1.0, 960]], [9.3, [540, 975, 1.0, 960]], [9.7, [...P(195, 690), 1.36, 1010]], [9.98, [...P(195, 692), 1.37, 1010]], [10.4, [...P(195, 500), 1.3, 1000]], [10.98, [...P(195, 505), 1.32, 1000]], [11.45, [...P(195, 165), 1.42, 1000]], [12.4, [...P(195, 170), 1.46, 1000]],
+      [12.75, [540, 975, 1.0, 960]], [15.0, [540, 975, 1.04, 960]], [15.35, [540, 975, 1.0, 960]], [24.2, [540, 975, 1.0, 960]],
+    ]));
+    // taps on the phone: Pick a time, Tuesday 2:00 PM, Book this time
+    const tp = [[8.967, ...P(102, 533)], [9.93, ...P(SLOT[0], SLOT[1])], [10.96, ...P(BOOK[0], BOOK[1])]];
+    rings(t, tp, true); cursor(t, null); confetti(t, []);
+    endcard(t, 19.95, "Your members. <em>Your app.</em>");
+  },
+  sfx: { taps: [8.967, 9.93, 10.96], swish: [15.95, 16.9, 17.85], whoosh: [18.8], open: 1.0, chime: 11.0, land: 19.95 },
+};
+const V = { 1: V1, 2: V2 }[new URLSearchParams(location.search).get("v") || "1"];
+window.VID = V;
+window.renderAt = async (t) => { pending = []; V.render(t); await Promise.all(pending); };
+</script></body></html>
