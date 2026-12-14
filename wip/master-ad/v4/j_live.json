@@ -1,0 +1,1 @@
+[{"name":"e_live_desk","view":"desk","who":"member","path":"/#live","wait":4500,"click":["#sitEnter"],"frames":45,"scroll":0},{"name":"e_live_phone","view":"phone","who":"member","path":"/#live","wait":4500,"click":["#sitEnter"],"frames":45,"scroll":0}]

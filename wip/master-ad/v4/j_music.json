@@ -1,0 +1,5 @@
+[{"name":"s_shows_desk","view":"desk","who":"owner","pic":"music-shows","frames":60,"scroll":200},
+ {"name":"s_shop_desk","view":"desk","who":"member","pic":"music-shop","frames":60,"scroll":250},
+ {"name":"s_tickets_desk","view":"desk","who":"member","pic":"music-tickets","frames":60,"scroll":250},
+ {"name":"s_shop_phone","view":"phone","who":"member","path":"/hub.html#shop","wait":5000,"frames":60,"scroll":450},
+ {"name":"s_events_phone","view":"phone","who":"member","path":"/hub.html#events","wait":5000,"frames":60,"scroll":400}]
