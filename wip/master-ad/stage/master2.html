@@ -1,0 +1,332 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Brico;font-weight:500;src:url(../assets/bricolage-grotesque-latin-500-normal.woff2)}
+@font-face{font-family:Brico;font-weight:700;src:url(../assets/bricolage-grotesque-latin-700-normal.woff2)}
+@font-face{font-family:Brico;font-weight:800;src:url(../assets/bricolage-grotesque-latin-800-normal.woff2)}
+@font-face{font-family:InterL;font-weight:500;src:url(../assets/inter-latin-500-normal.woff2)}
+@font-face{font-family:InterL;font-weight:600;src:url(../assets/inter-latin-600-normal.woff2)}
+@font-face{font-family:InterL;font-weight:700;src:url(../assets/inter-latin-700-normal.woff2)}
+@font-face{font-family:InterL;font-weight:800;src:url(../assets/inter-latin-800-normal.woff2)}
+:root{--or:#FF6A1A;--red:#FF3B3B}
+html,body{margin:0;background:#070B18}
+#cv{position:relative;width:1080px;height:1920px;overflow:hidden;background:#070B18;font-family:Brico,sans-serif;color:#fff}
+#bg{position:absolute;inset:0}
+.full{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover;display:none}
+#shade{position:absolute;inset:0;background:#070B18;display:none}
+#stage3d{position:absolute;inset:0;perspective:2400px;perspective-origin:50% 48%}
+.phone{position:absolute;width:454px;height:955px;border-radius:66px;background:linear-gradient(160deg,#30343f,#0d0f15 55%);box-shadow:0 0 0 2px rgba(255,255,255,.12) inset,0 60px 120px rgba(0,0,0,.75),0 0 160px rgba(91,110,255,.18);transform-origin:50% 50%;display:none}
+.phone .scr{position:absolute;left:12px;top:12px;width:430px;height:931px;border-radius:54px;overflow:hidden;background:#000}
+.phone .scr img{position:absolute;left:0;top:0;width:430px;height:931px}
+.phone .gl{position:absolute;inset:0;border-radius:66px;background:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.10) 45%,rgba(255,255,255,0) 60%);pointer-events:none}
+.lap{position:absolute;width:1000px;border-radius:26px;padding:16px 16px 0;background:linear-gradient(180deg,#22252f,#0c0e14);box-shadow:0 0 0 1.5px rgba(255,255,255,.1) inset,0 50px 110px rgba(0,0,0,.7);transform-origin:50% 60%;display:none}
+.lap .s{position:relative;width:968px;height:605px;overflow:hidden;border-radius:8px;background:#f3efe9}
+.lap .s img{position:absolute;left:0;top:0;width:968px;height:605px}
+.lap .base{position:absolute;left:-34px;right:-34px;bottom:-26px;height:26px;border-radius:2px 2px 22px 22px;background:linear-gradient(180deg,#444a58,#121419)}
+.browser{position:absolute;width:960px;border-radius:26px;overflow:hidden;background:#11151f;box-shadow:0 50px 110px rgba(0,0,0,.65),0 0 0 1.5px rgba(255,255,255,.12) inset;transform-origin:50% 50%;display:none}
+.browser .bar{height:56px;display:flex;align-items:center;gap:10px;padding:0 22px;background:#1b2030;font:600 24px/1 InterL;color:#AEB8D6}
+.browser .bar i{width:14px;height:14px;border-radius:50%;background:#3a4157}
+.browser .bar span{margin-left:14px;flex:1;height:36px;border-radius:18px;background:#0f1320;display:flex;align-items:center;padding:0 18px;white-space:nowrap;overflow:hidden}
+.browser .win{position:relative;width:960px;height:586px;overflow:hidden;background:#000}
+.browser .win img{position:absolute;left:0;width:960px}
+#layer{position:absolute;inset:0}
+#head{position:absolute;left:40px;right:40px;top:200px;text-align:center;font:800 100px/1.02 Brico;letter-spacing:-2.5px;text-shadow:0 8px 50px rgba(0,0,0,.65)}
+#head .ln{display:block;white-space:nowrap}
+#head .w{display:inline-block}
+em{font-style:normal;color:var(--or)}
+#kick{position:absolute;left:50%;top:120px;transform:translateX(-50%);height:58px;padding:0 26px;border-radius:30px;display:none;align-items:center;gap:12px;font:800 26px/1 InterL;letter-spacing:4px;background:rgba(255,106,26,.16);border:1.5px solid rgba(255,106,26,.55);color:#FFB48A;white-space:nowrap}
+#strip{position:absolute;left:0;right:0;top:1500px;display:none;flex-direction:column;align-items:center;gap:20px}
+#strip .lb{font:800 26px/1 InterL;letter-spacing:5px;color:rgba(255,255,255,.6)}
+#strip .row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;max-width:1000px}
+#strip .pl{position:relative;height:76px;padding:0 30px;border-radius:40px;background:rgba(20,26,46,.9);border:1.5px solid rgba(255,255,255,.18);display:flex;align-items:center;font:800 38px/1 Brico;white-space:nowrap}
+#strip .pl s{position:absolute;left:14px;top:50%;height:6px;margin-top:-3px;background:var(--red);border-radius:3px;box-shadow:0 0 16px rgba(255,59,59,.8);text-decoration:none}
+.tile{position:absolute;width:440px;height:250px;border-radius:40px;background:linear-gradient(160deg,rgba(36,43,70,.96),rgba(16,20,36,.96));border:2px solid rgba(255,255,255,.16);box-shadow:0 30px 70px rgba(0,0,0,.55);box-sizing:border-box;padding:34px 36px;transform-origin:50% 50%}
+.tile .cat{font:800 24px/1 InterL;letter-spacing:4px;color:rgba(255,255,255,.55)}
+.tile .nm{margin-top:20px;font:800 72px/1 Brico;letter-spacing:-1.5px}
+.tile .bd{position:absolute;right:26px;top:26px;height:50px;padding:0 18px;border-radius:25px;background:var(--red);font:800 28px/50px InterL;box-shadow:0 8px 24px rgba(255,59,59,.45)}
+.big{position:absolute;left:0;right:0;text-align:center}
+#logo{position:absolute;left:0;right:0;text-align:center;display:none}
+#logo .word{display:inline-flex;align-items:flex-start}
+#logo .word img{width:760px}
+#logo .word sup{font:700 44px/1 Brico;margin:2px 0 0 8px}
+#end{position:absolute;inset:0;text-align:center;display:none}
+#end .mark{position:absolute;left:50%;top:430px;width:300px;margin-left:-150px}
+#end .word{position:absolute;left:50%;top:830px;transform:translateX(-50%);display:flex;align-items:flex-start}
+#end .word img{width:720px}
+#end .word sup{font:700 42px/1 Brico;margin:2px 0 0 6px}
+#end .tag{position:absolute;left:0;right:0;top:1000px;font:800 84px/1.08 Brico;letter-spacing:-2px}
+#end .cta{position:absolute;left:50%;top:1170px;transform:translateX(-50%);height:118px;padding:0 60px;border-radius:64px;background:var(--or);display:flex;align-items:center;font:800 52px/1 Brico;white-space:nowrap;box-shadow:0 18px 70px rgba(255,106,26,.55)}
+#end .fine{position:absolute;left:0;right:0;top:1345px;font:600 38px/1.45 Brico;color:#C9D2EA}
+#fine{position:absolute;left:70px;right:70px;bottom:150px;text-align:center;font:500 24px/1.35 InterL;color:rgba(255,255,255,.55)}
+#flash{position:absolute;inset:0;background:#fff;pointer-events:none;opacity:0}
+#grain{position:absolute;inset:0;width:1080px;height:1920px;opacity:.07;mix-blend-mode:overlay;pointer-events:none;image-rendering:pixelated}
+#vig{position:absolute;inset:0;background:radial-gradient(130% 85% at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%);pointer-events:none}
+#fx{position:absolute;inset:0;pointer-events:none}
+</style></head>
+<body><div id="cv">
+<div id="bg"></div>
+<img class="full" id="fA"><img class="full" id="fB">
+<div id="shade"></div>
+<div id="stage3d">
+  <div class="browser" id="br"><div class="bar"><i></i><i></i><i></i><span id="url"></span></div><div class="win"><img id="brA"><img id="brB"></div></div>
+  <div class="browser" id="br2"><div class="bar"><i></i><i></i><i></i><span id="url2"></span></div><div class="win"><img id="br2A"><div id="cover" style="position:absolute;left:0;right:0;bottom:0;background:#0b0f1c"></div><div id="scan" style="position:absolute;left:0;right:0;height:6px;background:var(--or);box-shadow:0 0 30px var(--or)"></div></div></div>
+  <div class="lap" id="lap"><div class="s"><img id="lA"><img id="lB"></div><div class="base"></div></div>
+  <div class="phone" id="ph"><div class="scr"><img id="pA"><img id="pB"></div><div class="gl"></div></div>
+  <div class="phone" id="f0"><div class="scr"><img></div><div class="gl"></div></div><div class="phone" id="f1"><div class="scr"><img></div><div class="gl"></div></div>
+  <div class="phone" id="f2"><div class="scr"><img></div><div class="gl"></div></div><div class="phone" id="f3"><div class="scr"><img></div><div class="gl"></div></div>
+</div>
+<div id="layer"></div>
+<div id="vig"></div>
+<div id="kick"></div>
+<div id="head"></div>
+<div id="strip"><div class="lb">INSTEAD OF</div><div class="row" id="stripRow"></div></div>
+<div id="logo"><div class="word"><img src="../assets/deedmade-logo-white.svg"><sup>™</sup></div></div>
+<canvas id="fx" width="1080" height="1920"></canvas>
+<div id="end"><img class="mark" src="../assets/deedmade-mark.svg"><div class="word"><img src="../assets/deedmade-logo-white.svg"><sup>™</sup></div><div class="tag">Stop renting. <em>Own it.</em></div><div class="cta">Build yours free · deedmade.com</div><div class="fine">No credit card until you approve it<br>Flexible ways to pay</div></div>
+<div id="fine"></div>
+<canvas id="grain" width="270" height="480"></canvas>
+<div id="flash"></div>
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, p) => a + (b - a) * p;
+const E = { lin: (p) => p, out: (p) => 1 - Math.pow(1 - p, 3), io: (p) => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2, back: (p) => { const c = 1.5; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); }, sine: (p) => .5 - .5 * Math.cos(Math.PI * p) };
+const rise = (t, a, d = .45, ez = E.out) => ez(clamp((t - a) / d));
+const win = (t, a, b, fi = .4, fo = .35) => clamp((t - a) / fi) * clamp((b - t) / fo);
+function kf(t, keys, ez = E.io) { if (t <= keys[0][0]) return keys[0][1]; for (let i = 1; i < keys.length; i++) if (t <= keys[i][0]) { const [a, va] = keys[i - 1], [b, vb] = keys[i]; const p = ez(clamp((t - a) / (b - a))); return Array.isArray(va) ? va.map((v, k) => lerp(v, vb[k], p)) : lerp(va, vb, p); } return keys[keys.length - 1][1]; }
+const fr = (t, keys) => Math.round(kf(t, keys, E.lin));
+const TK = (n, f = 0) => `../takes/${n}/f${String(Math.max(0, f)).padStart(5, "0")}.jpg`;
+const CL = (n, f) => `../clips/${n}/f${String(Math.max(1, Math.min(f, n === "bills" || n === "owner" ? 180 : 90))).padStart(5, "0")}.jpg`;
+let pending = [];
+function img(el, src) { if (!src) { el.style.visibility = "hidden"; return; } el.style.visibility = "visible"; if (el._s !== src) { el._s = src; el.src = src; pending.push(el.decode().catch(() => {})); } }
+
+/* =================== the voice, placed (s): V1 0.8, V2 18.6, V3 30.4, V4 39.2, V5 45.4, V6 53.0, V7 61.0, V8 69.4, V9 79.0 =================== */
+const DUR = 91.0;
+const HEADS = [
+  { a: 1.0, b: 4.4, h: "Count the apps|your business|*runs on.*", top: 640, fs: 120 },
+  { a: 19.2, b: 20.9, h: "6 *logins.*", top: 200, fs: 120 },
+  { a: 20.9, b: 22.7, h: "6 *bills.*", top: 200, fs: 120 },
+  { a: 22.7, b: 25.0, h: "Every single|*month.*", top: 170, fs: 104 },
+  { a: 25.4, b: 28.2, h: "They can|*raise the price…*", top: 170, fs: 100 },
+  { a: 28.2, b: 30.1, h: "…or *switch you off.*", top: 200, fs: 100 },
+  { a: 30.9, b: 34.2, h: "Replace *every one*|of them…", top: 200, fs: 100 },
+  { a: 34.3, b: 36.6, h: "…with one platform|*that you own.*", top: 200, fs: 96 },
+  { a: 39.25, b: 44.9, h: "Your own *website.*", top: 230, fs: 104 },
+  { a: 45.5, b: 47.3, h: "Your own *courses.*", top: 230, fs: 104 },
+  { a: 47.3, b: 49.1, h: "Your own *community.*", top: 230, fs: 100 },
+  { a: 49.1, b: 52.9, h: "*Live classes.*|1:1 calls. Booking.", top: 190, fs: 96 },
+  { a: 53.05, b: 55.7, h: "And all the *marketing.*", top: 300, fs: 96 },
+  { a: 55.75, b: 60.8, h: "Your name. Your icon.|*On every member’s phone.*", top: 170, fs: 76 },
+  { a: 61.1, b: 63.4, h: "Bring *every member*|with you.", top: 190, fs: 96 },
+  { a: 63.4, b: 66.6, h: "Run it all from|*one place.*", top: 190, fs: 100 },
+  { a: 66.7, b: 69.2, h: "Nobody can|*switch it off.*", top: 1380, fs: 110 },
+  { a: 80.2, b: 82.9, h: "Stop renting.", top: 820, fs: 150 },
+];
+let headKey = null;
+function headline(t) {
+  const h = HEADS.find((x) => t >= x.a - 0.01 && t < x.b); const el = $("#head");
+  if (!h) { el.style.display = "none"; return; } el.style.display = "block";
+  if (headKey !== h) { headKey = h; el.innerHTML = h.h.split("|").map((ln) => '<span class="ln">' + ln.replace(/\*([^*]+)\*/g, (m, x) => x.split(" ").map((w) => "\u0001" + w).join(" ")).split(" ").map((w) => '<span class="w">' + (w[0] === "\u0001" ? "<em>" + w.slice(1) + "</em>" : w) + "</span>").join(" ") + "</span>").join(""); }
+  el.style.top = h.top + "px"; el.style.fontSize = h.fs + "px";
+  el.querySelectorAll(".w").forEach((w, i) => { const p = E.out(clamp((t - (h.a + i * .06)) / .45)), q = E.io(clamp((t - (h.b - .22)) / .22)); w.style.opacity = p * (1 - q); w.style.filter = `blur(${(1 - p) * 10}px)`; w.style.transform = `translateY(${(1 - p) * 50 - q * 18}px)`; });
+}
+function kicker(t, list) { const el = $("#kick"); const k = list.find((x) => t >= x[0] && t < x[1]); if (!k) { el.style.display = "none"; return; } el.style.display = "flex"; el.textContent = k[2]; el.style.opacity = win(t, k[0], k[1], .3, .25); }
+// the "INSTEAD OF" strip: names struck one by one
+function strip(t, list) {
+  const el = $("#strip"), row = $("#stripRow"); const k = list.find((x) => t >= x.a && t < x.b);
+  if (!k) { el.style.display = "none"; return; } el.style.display = "flex"; el.style.top = (k.top || 1500) + "px";
+  el.style.opacity = win(t, k.a, k.b, .35, .3);
+  row.innerHTML = k.n.map((n, i) => { const s0 = k.a + .55 + i * (k.gap || .42); const p = E.out(clamp((t - s0) / .28)); const q = rise(t, s0 + .3, .35);
+    return `<div class="pl" style="opacity:${1 - .55 * q};transform:scale(${1 - .06 * q})">${n}<s style="width:${p > 0 ? `calc(${p * 100}% - 28px)` : 0}"></s></div>`; }).join("");
+}
+function bg(t) {
+  const a = Math.sin(t * .3) * 50, b = Math.cos(t * .23) * 60;
+  $("#bg").style.background = `radial-gradient(700px 700px at ${240 + a}px ${420 + b}px, rgba(61,107,255,.26), transparent 70%),radial-gradient(600px 600px at ${880 - a}px ${280 - b * .5}px, rgba(124,92,255,.18), transparent 70%),radial-gradient(800px 700px at ${820 + b * .6}px ${1560 + a}px, rgba(255,106,26,.22), transparent 70%),#070B18`;
+}
+function grain(t) { const g = $("#grain").getContext("2d"), d = g.createImageData(270, 480); let s = (Math.floor(t * 30) * 7919) % 2147483647 || 1; for (let i = 0; i < d.data.length; i += 4) { s = (s * 16807) % 2147483647; const v = s & 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); }
+function confetti(t, a, ox, oy, n = 140) {
+  const g = $("#fx").getContext("2d"); const d = t - a; if (d < 0 || d > 2.4) return;
+  let s = 13; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; const cols = ["#3D6BFF", "#00A6FF", "#FF6A1A", "#FFD166", "#FFFFFF", "#22C55E"];
+  for (let i = 0; i < n; i++) { const ang = -Math.PI / 2 + (rnd() - .5) * 2.8, sp = 700 + rnd() * 1100, vx = Math.cos(ang) * sp, vy = Math.sin(ang) * sp, rot = rnd() * 6, vr = (rnd() - .5) * 12, w = 12 + rnd() * 14, hh = 7 + rnd() * 9;
+    const drag = Math.exp(-d * 1.5), x = ox + vx * (1 - drag) / 1.5, y = oy + vy * (1 - drag) / 1.5 + 520 * d * d;
+    g.save(); g.globalAlpha = clamp(1 - (d - 1.6) / .8); g.translate(x, y); g.rotate(rot + vr * d); g.fillStyle = cols[i % 6]; g.fillRect(-w / 2, -hh / 2, w, hh * Math.abs(Math.cos(d * 6 + i))); g.restore(); }
+}
+function rays(t, a, cx, cy, k = 1) { const g = $("#fx").getContext("2d"); const d = t - a; if (d < 0 || d > 2.5) return; const o = clamp(d / .2) * clamp((2.5 - d) / .8) * k; g.save(); g.translate(cx, cy); g.rotate(d * .25); for (let i = 0; i < 14; i++) { g.rotate(Math.PI * 2 / 14); const gr = g.createLinearGradient(0, 0, 0, -1100); gr.addColorStop(0, `rgba(255,140,60,${.35 * o})`); gr.addColorStop(1, "rgba(255,140,60,0)"); g.fillStyle = gr; g.beginPath(); g.moveTo(-18, 0); g.lineTo(-90, -1100); g.lineTo(90, -1100); g.lineTo(18, 0); g.fill(); } g.restore(); }
+// a live take's site area -> a browser window 960 wide
+function siteImg(el, name, f) { img(el, CL(name, f)); const s = 960 / 1080; el.style.width = "960px"; el.style.height = 1920 * s + "px"; el.style.top = -548 * s + "px"; }
+function phoneAt(el, x, y, s, ry = 0, rx = 0, rz = 0, o = 1) { el.style.display = o > 0.001 ? "block" : "none"; el.style.opacity = o; el.style.left = x - 227 + "px"; el.style.top = y - 477.5 + "px"; el.style.transform = `rotateY(${ry}deg) rotateX(${rx}deg) rotateZ(${rz}deg) scale(${s})`; }
+function lapAt(x, y, s, ry = 0, rx = 0, o = 1) { const el = $("#lap"); el.style.display = o > 0.001 ? "block" : "none"; el.style.opacity = o; el.style.left = x - 500 + "px"; el.style.top = y - 310 + "px"; el.style.transform = `rotateY(${ry}deg) rotateX(${rx}deg) scale(${s})`; }
+
+const TILES = [["COURSES", "Kajabi", "~$249/mo", 6.0], ["COMMUNITY", "Skool", "~$99/mo", 8.8], ["CALLS", "Zoom", "~$17/mo", 10.72], ["BOOKINGS", "Calendly", "~$10/mo", 12.64], ["EMAIL", "Mailchimp", "~$60/mo", 14.64], ["WEBSITE", "Squarespace", "~$23/mo", 16.96]];
+const SLOT = [[300, 720], [780, 720], [300, 1000], [780, 1000], [300, 1280], [780, 1280]];
+const BRANDS = ["m_home_live", "b_JUNIPER", "b_STEADY", "b_PLAYBOOK", "b_THUNDER"];
+const STRIPS = [
+  { a: 39.5, b: 41.75, n: ["Squarespace", "Wix", "WordPress", "Webflow"], gap: .3 },
+  { a: 45.5, b: 47.3, n: ["Kajabi", "Teachable", "Thinkific"], gap: .3 },
+  { a: 47.3, b: 49.1, n: ["Skool", "Circle", "Discord"], gap: .3 },
+  { a: 49.1, b: 52.9, n: ["Zoom", "Calendly", "Acuity"], gap: .5 },
+  { a: 53.05, b: 54.3, n: ["Mailchimp", "Kit", "ActiveCampaign"], gap: .25, top: 1560 },
+  { a: 54.3, b: 55.7, n: ["ClickFunnels", "Leadpages"], gap: .3, top: 1560 },
+  { a: 61.1, b: 63.4, n: ["Skool", "Kajabi", "Circle", "Patreon"], gap: .3, top: 1560 },
+];
+const KICKS = [[39.25, 55.7, "REPLACED"], [55.75, 60.8, "INCLUDED"], [61.1, 66.6, "EASY TO SWITCH"]];
+
+function render(t) {
+  bg(t); grain(t);
+  const fA = $("#fA"), sh = $("#shade"), layer = $("#layer"), flash = $("#flash"), fine = $("#fine"), logo = $("#logo");
+  fA.style.display = "none"; fA.style.filter = "none"; fA.style.transform = "none"; fA.style.opacity = 1;
+  sh.style.display = "none"; layer.innerHTML = ""; fine.textContent = ""; flash.style.opacity = 0; logo.style.display = "none"; $("#end").style.display = "none";
+  ["#ph", "#f0", "#f1", "#f2", "#f3", "#lap", "#br", "#br2"].forEach((s) => ($(s).style.display = "none"));
+  ["#pA", "#pB", "#lA", "#lB"].forEach((s) => { const e = $(s); e.style.opacity = 1; e.style.visibility = "hidden"; e.style.transform = "none"; });
+  $("#fx").getContext("2d").clearRect(0, 0, 1080, 1920);
+  const flashAt = (a, k = .8, d = .28) => { const x = t - a; if (x >= 0 && x < d) flash.style.opacity = Math.max(+flash.style.opacity, k * (1 - x / d)); };
+  const shake = (a, amp = 16, d = .35) => { const x = t - a; return x >= 0 && x < d ? amp * (1 - x / d) * Math.sin(x * 85) : 0; };
+  headline(t); kicker(t, KICKS); strip(t, STRIPS);
+
+  /* ---------- 0-4.4: bills crash in, "Count the apps your business runs on." ---------- */
+  if (t < 4.4) {
+    fA.style.display = "block"; img(fA, CL("bills", Math.round(t * 30 * .8) + 1)); fA.style.transform = `scale(${1.06 + .03 * t / 4.4}) translateY(${shake(0.05, 12)}px)`;
+    sh.style.display = "block"; sh.style.opacity = lerp(.1, .55, rise(t, .6, .8)) + .45 * rise(t, 3.9, .5);
+    flashAt(0.02, .45, .35);
+  }
+  /* ---------- 4.4-30.2: the six rented apps ---------- */
+  else if (t < 30.2) {
+    const off = t >= 28.8 ? E.io(clamp((t - 28.8) / .5)) : 0;   // "switch you off"
+    let html = "";
+    const total = TILES.filter((x) => t >= x[3]).length;
+    TILES.forEach(([cat, nm, pr, a], i) => {
+      const k = E.back(clamp((t - a + .06) / .42)); if (k <= 0) return;
+      let [x, y] = SLOT[i]; const drift = Math.sin(t * .8 + i) * 6;
+      const sz = t > 18.6 ? 1 - .06 * rise(t, 18.6, .6) : 1;
+      const sc = (1.6 - .6 * k) * sz, rz = (1 - k) * (i % 2 ? 8 : -8) + Math.sin(t * .6 + i) * .8;
+      const pulse = t >= 25.4 && t < 28.6 ? 1 + .06 * Math.max(0, Math.sin((t - 25.4 - i * .1) * 7)) : 1;
+      const jit = t >= 25.4 && t < 28.6 ? Math.sin(t * 60 + i) * 2 : 0;
+      const grey = off; const o = Math.min(1, k * 1.4) * (1 - .82 * off);
+      html += `<div class="tile" style="left:${x - 220}px;top:${y - 125 + drift}px;opacity:${o};transform:scale(${sc}) rotate(${rz}deg) translateX(${jit}px);filter:grayscale(${grey}) brightness(${1 - .5 * grey})"><div class="cat">${cat}</div><div class="nm">${nm}</div><div class="bd" style="transform:scale(${pulse})">${pr}</div></div>`;
+    });
+    // the running monthly total under the grid
+    const sum = TILES.filter((x) => t >= x[3] + .2).reduce((a, x) => a + +x[2].replace(/[^0-9]/g, ""), 0);
+    if (t > 6.2 && t < 28.9) html += `<div class="big" style="top:1480px;font:800 92px/1 Brico;color:var(--red);opacity:${rise(t, 6.2) * (1 - off)}">~$${sum}<span style="font-size:48px;color:#fff"> a month</span></div>`;
+    if (t > 22.7 && t < 25.2) html += `<div class="big" style="top:1600px;font:700 46px/1 Brico;color:#C9D2EA;opacity:${win(t, 22.9, 25.2)}">and every month after that</div>`;
+    if (t < 18.6) { const c = TILES.find((x, i) => t >= x[3] && (i === 5 || t < TILES[i + 1][3])); if (c) html += `<div class="big" style="top:300px;font:800 120px/1 Brico;letter-spacing:-3px;opacity:${win(t, c[3], 99, .25)}"><span style="color:rgba(255,255,255,.55);font-size:64px;letter-spacing:6px;font-family:InterL">${c[0]}</span><br>${c[1]}</div>`; }
+    // switched off: a CRT line collapse
+    if (t >= 28.8) { const c = E.io(clamp((t - 28.85) / .35)); html += `<div style="position:absolute;left:0;right:0;top:${960 - 960 * (1 - c)}px;height:${Math.max(4, 1920 * (1 - c))}px;background:#000;opacity:${c > .98 ? 1 : .0}"></div><div style="position:absolute;left:${540 - 540 * (1 - c * .9)}px;width:${1080 * (1 - c * .9)}px;top:957px;height:6px;background:#fff;box-shadow:0 0 40px #fff;opacity:${c * (1 - rise(t, 29.4, .3))}"></div>`; sh.style.display = "block"; sh.style.opacity = c; }
+    layer.innerHTML = html;
+    if (t > 6.2 && t < 28.9) fine.textContent = "Approx. monthly list prices, Nov 2026. Check each provider’s site.";
+    for (const x of TILES) flashAt(x[3], .12, .12);
+  }
+  /* ---------- 30.2-38.9: replace every one of them, one platform you own, this is Deedmade ---------- */
+  else if (t < 38.9) {
+    let html = "";
+    const back = rise(t, 30.6, .6), suck = E.io(clamp((t - 33.0) / 1.0));
+    TILES.forEach(([cat, nm, pr], i) => { let [x, y] = SLOT[i]; const xx = lerp(x, 540, suck), yy = lerp(y, 1000, suck); const sc = .94 * (1 - .85 * suck); const o = back * .9 * (1 - clamp((suck - .75) / .25));
+      if (o > 0) html += `<div class="tile" style="left:${xx - 220}px;top:${yy - 125}px;opacity:${o};transform:scale(${sc}) rotate(${suck * (i % 2 ? 160 : -160)}deg)"><div class="cat">${cat}</div><div class="nm">${nm}</div><div class="bd">${pr}</div></div>`; });
+    // the one icon they become
+    const ic = E.back(clamp((t - 33.9) / .5)); const fade = 1 - rise(t, 36.9, .25);
+    if (ic > 0) { const s = .4 + .6 * ic + .02 * Math.sin(t * 3); html += `<div style="position:absolute;left:390px;top:850px;width:300px;height:300px;border-radius:72px;background:linear-gradient(150deg,#1d2440,#0b1022);box-shadow:0 0 0 2px rgba(255,255,255,.14) inset,0 0 ${120 + 60 * Math.sin(t * 3)}px rgba(255,106,26,.55),0 40px 80px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;transform:scale(${s});opacity:${fade}"><img src="../assets/deedmade-mark.svg" style="width:190px"></div>`;
+      if (t > 34.4) html += `<div class="big" style="top:1230px;font:800 64px/1 Brico;opacity:${rise(t, 34.4) * fade}"><em>Yours.</em> On your own accounts.</div>`; }
+    layer.innerHTML = html;
+    if (t > 33.9) rays(t, 33.9, 540, 1000, fade);
+    // This is Deedmade
+    if (t >= 37.0) { logo.style.display = "block"; const p = E.back(clamp((t - 37.0) / .5)); logo.style.top = "840px"; logo.style.transform = `scale(${.7 + .3 * p})`; logo.style.opacity = clamp((t - 37.0) / .15) * clamp((38.9 - t) / .3); flashAt(37.0, 1, .4); confetti(t, 37.05, 540, 900); rays(t, 37.0, 540, 900, 1.2); }
+  }
+  /* ---------- 38.9-45.2: your own website, new or moved over exactly ---------- */
+  else if (t < 45.2) {
+    const br = $("#br"), br2 = $("#br2");
+    if (t < 41.75) {
+      const sites = [["goldleaf", 38.9], ["salt-and-ember-supper-club", 39.95], ["ridgeline-roast-club", 40.85]]; let k = 0; for (let i = 0; i < 3; i++) if (t >= sites[i][1]) k = i;
+      br.style.display = "block"; siteImg($("#brA"), sites[k][0], Math.round((t - sites[k][1]) * 30) + 15); $("#url").textContent = "yourbusiness.com";
+      const B = $("#brB"); const x = (t - sites[k][1]) / .3; if (k > 0 && x < 1) { B.style.visibility = "visible"; siteImg(B, sites[k - 1][0], 45); B.style.opacity = 1 - E.io(x); } else B.style.visibility = "hidden";
+      const p = rise(t, 38.95, .6); br.style.left = "60px"; br.style.top = "640px"; br.style.transform = `translateY(${(1 - p) * 500}px) rotateX(${8 - 8 * p + 3}deg) rotateY(${-6 + 4 * Math.sin(t * .4)}deg) scale(${.95 + .03 * (t - 38.9) / 3})`;
+      if (t > 39.6) { layer.innerHTML = `<div class="big" style="top:1340px;font:700 40px/1 InterL;color:#AEB8D6;opacity:${win(t, 39.6, 41.75)}">● Brand new. Some of them move.</div>`; }
+    } else {
+      const nm = "field-and-frame";
+      br.style.display = "block"; siteImg($("#brA"), nm, 10); $("#brB").style.visibility = "hidden"; $("#url").textContent = "your-old-site.com";
+      const p = rise(t, 41.75, .45); br.style.left = "60px"; br.style.top = "470px"; br.style.transform = `scale(${.8}) translateY(${(1 - p) * -100}px)`; br.style.opacity = p;
+      br2.style.display = "block"; siteImg($("#br2A"), nm, 10); $("#url2").textContent = "on Deedmade™, yours";
+      const q = rise(t, 42.1, .45); br2.style.left = "60px"; br2.style.top = "990px"; br2.style.transform = `scale(${.8}) translateY(${(1 - q) * 160}px)`; br2.style.opacity = q;
+      const c = clamp((t - 42.4) / 1.6); $("#cover").style.height = 586 * (1 - c) + "px"; $("#scan").style.top = 586 * c - 3 + "px"; $("#scan").style.display = c > 0 && c < 1 ? "block" : "none";
+      if (t > 44.05) { const s = E.back(clamp((t - 44.05) / .3)); layer.innerHTML = `<div style="position:absolute;left:50%;top:1560px;font:800 120px/1 Brico;color:var(--or);white-space:nowrap;transform:translateX(-50%) rotate(-5deg) scale(${1.6 - .6 * s});opacity:${clamp((t - 44.05) / .1)}">Exactly.</div>`; flashAt(44.05, .25, .15); }
+    }
+  }
+  /* ---------- 45.2-53.0: courses, community, live + calls + booking (phone) ---------- */
+  else if (t < 53.0) {
+    const A = $("#pA"), B = $("#pB");
+    const beats = [[45.2, "m_home_cont"], [47.25, "m_comm"], [49.05, "m_home_live"], [50.6, "m_calls"]]; let k = 0; for (let i = 0; i < 4; i++) if (t >= beats[i][0]) k = i;
+    const src = (i, tt) => i === 1 ? TK("m_comm", fr(tt, [[47.25, 0], [49.05, 70]])) : i === 3 ? TK("m_calls", fr(tt, [[50.6, 98], [53.0, 131]])) : TK(beats[i][1], 0);
+    img(A, src(k, t));
+    const x = (t - beats[k][0]) / .35; if (k > 0 && x < 1) { B.style.visibility = "visible"; img(B, src(k - 1, beats[k][0] - .01)); B.style.opacity = 1; B.style.transform = `translateX(${-430 * E.io(x)}px)`; A.style.transform = `translateX(${430 * (1 - E.io(x))}px)`; }
+    const p = rise(t, 45.2, .6); const ry = -14 + 10 * Math.sin((t - 45.2) * .5), rx = 4;
+    phoneAt($("#ph"), 540, 945 + (1 - p) * 900, 1.06, ry, rx, 0, 1);
+  }
+  /* ---------- 53.0-60.8: email, funnels (laptop), then your app on every phone ---------- */
+  else if (t < 60.8) {
+    if (t < 55.7) {
+      const cards = [["mail", "Email marketing", "Newsletters, welcome emails and automations that send themselves.", 53.05, "linear-gradient(135deg,#e0367a,#ff7a59)"], ["funnel", "Sales funnels", "Landing pages, offers and checkout, with the numbers for every step.", 54.3, "linear-gradient(135deg,#7c5cff,#3d6bff)"]];
+      const IC = { mail: '<path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/>', funnel: '<path d="M3 5h18l-7 8v6l-4 2v-8z"/>' };
+      let html = ""; cards.forEach(([ic, h, l, a, gr], i) => { const p = E.back(clamp((t - a + .05) / .45)); if (p <= 0) return; const out = rise(t, 55.4, .3);
+        html += `<div style="position:absolute;left:80px;width:920px;top:${560 + i * 470}px;height:420px;border-radius:52px;background:${gr};box-shadow:0 40px 90px rgba(0,0,0,.5);padding:56px 60px;box-sizing:border-box;transform:translateX(${(1 - p) * (i ? 1000 : -1000) + out * (i ? 1100 : -1100)}px) rotate(${(1 - p) * (i ? 5 : -5)}deg)"><div style="width:120px;height:120px;border-radius:34px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="70" height="70" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[ic]}</svg></div><div style="margin-top:34px;font:800 76px/1 Brico;letter-spacing:-1.5px">${h}</div><div style="margin-top:18px;font:600 36px/1.3 InterL;color:rgba(255,255,255,.9)">${l}</div></div>`; });
+      layer.innerHTML = html;
+    } else {
+      // five members apps, five businesses, fanned out
+      const pos = [[120, 1030, -20], [330, 985, -9], [540, 960, 0], [750, 985, 9], [960, 1030, 20]];
+      const order = [1, 3, 0, 4, 2]; // which phone is drawn where (z order by id)
+      ["#f0", "#f1", "#f2", "#f3", "#ph"].forEach((sel, i) => {
+        const el = $(sel), d = rise(t, 55.75 + [.25, .35, 0, .45, .55][i] * .6, .6, E.back), [x, y, rz] = pos[i];
+        img(el.querySelector("img"), TK(BRANDS[[1, 2, 0, 3, 4][i]], 0)); el.style.zIndex = i === 2 ? 5 : (i === 1 || i === 3 ? 4 : 3);
+        const s = i === 2 ? .86 : .68, spread = rise(t, 55.75, .8);
+        phoneAt(el, lerp(540, x, spread), y + (1 - d) * 300, s * (.9 + .1 * d), 0, 0, rz * spread + Math.sin(t * .7 + i) * 1.2, clamp(d * 1.5));
+      });
+      $("#f2").style.zIndex = 6;
+      const names = ["Juniper Flow Yoga", "Steady Hand Barber Academy", "Fretlight Guitar School", "PLAYBOOK FC", "Thunderclap Boxing Club"];
+      const k = Math.min(4, Math.floor(Math.max(0, t - 57.0) / .7)); if (t > 57.0) layer.innerHTML = `<div class="big" style="top:1560px;font:700 42px/1 InterL;color:#C9D2EA;opacity:${win(t, 57.0, 60.8)}">Five businesses. Five apps. <span style="color:#fff">All theirs.</span></div>`;
+    }
+  }
+  /* ---------- 60.8-69.3: bring members, run it all, nobody can switch it off ---------- */
+  else if (t < 69.3) {
+    if (t < 66.6) {
+      const A = $("#lA");
+      if (t < 63.4) { img(A, TK("p_imp", fr(t, [[60.8, 4], [61.0, 10], [61.8, 44], [62.1, 60], [63.1, 100], [63.4, 109]]))); A.style.transform = "scale(1.55)"; A.style.transformOrigin = "30% 0"; }
+      else { img(A, TK("p_ask", fr(t, [[63.4, 0], [64.1, 6], [65.2, 46], [65.6, 58], [66.6, 80]]))); const z = 1 + .45 * E.io(clamp((t - 64.0) / .6)); A.style.transform = `scale(${z})`; A.style.transformOrigin = "28% 22%"; }
+      const x = (t - 63.4) / .3; if (x >= 0 && x < 1) { const B = $("#lB"); B.style.visibility = "visible"; img(B, TK("p_imp", 109)); B.style.transform = "scale(1.55)"; B.style.transformOrigin = "30% 0"; B.style.opacity = 1 - E.io(x); }
+      const p = rise(t, 60.8, .55), out = E.io(clamp((t - 66.3) / .3));
+      lapAt(540, 960 + (1 - p) * 600, .98, -8 + 6 * Math.sin((t - 60.8) * .45), 6, 1 - out);
+      if (t > 62.2 && t < 63.4) { const k = E.back(clamp((t - 62.2) / .35)); layer.innerHTML = `<div style="position:absolute;left:50%;top:1340px;transform:translateX(-50%) scale(${k});padding:24px 46px;border-radius:40px;background:#22c55e;font:800 56px/1 Brico;white-space:nowrap;box-shadow:0 20px 60px rgba(34,197,94,.45);opacity:${clamp((63.4 - t) / .2)}">✓ 212 members moved in</div>`; }
+      if (t > 64.9) layer.innerHTML = `<div class="big" style="top:1400px;font:800 66px/1.15 Brico;opacity:${win(t, 64.9, 66.6)}">On <em>your own</em> accounts.</div>`;
+    } else {
+      fA.style.display = "block"; img(fA, CL("owner", Math.round((t - 66.6) * 30 * .8) + 60)); fA.style.transform = `scale(${1.22 + .02 * (t - 66.6)})`; fA.style.opacity = rise(t, 66.6, .35);
+      layer.innerHTML = `<div style="position:absolute;left:0;right:0;bottom:0;height:900px;background:linear-gradient(0deg,rgba(7,11,24,.94),rgba(7,11,24,0))"></div>`;
+    }
+  }
+  /* ---------- 69.3-79.8: build it free (checklist) ---------- */
+  else if (t < 79.8) {
+    fA.style.display = "block"; img(fA, CL("owner", Math.round((t - 66.6) * 30 * .8) + 60 > 180 ? 180 : Math.round((t - 66.6) * 30 * .8) + 60)); fA.style.transform = "scale(1.3)"; fA.style.filter = `blur(${22 * rise(t, 69.3, .5)}px) brightness(${1 - .55 * rise(t, 69.3, .5)})`;
+    const items = [["Build it <em>free.</em>", 69.56], ["Test <em>everything.</em>", 70.84], ["No credit card until<br>you’ve <em>tested</em> and <em>approved</em> it.", 72.76], ["<em>Flexible</em> ways to pay.", 75.88]];
+    let html = ""; let y = 470;
+    items.forEach(([tx, a], i) => { const p = rise(t, a - .05, .45), c = E.back(clamp((t - a - .25) / .35)); const h = i === 2 ? 190 : 120;
+      html += `<div style="position:absolute;left:90px;right:60px;top:${y}px;display:flex;align-items:center;gap:36px;opacity:${p};transform:translateX(${(1 - p) * -60}px)"><div style="flex:none;width:96px;height:96px;border-radius:50%;background:#22c55e;display:flex;align-items:center;justify-content:center;transform:scale(${c});box-shadow:0 10px 40px rgba(34,197,94,.5)"><svg viewBox="0 0 24 24" width="58" height="58" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><div style="font:800 ${i === 2 ? 62 : 82}px/1.08 Brico;letter-spacing:-1.5px">${tx}</div></div>`; y += h + 70; });
+    if (t > 76.6) html += `<div class="big" style="top:${y + 10}px;font:600 40px/1.3 InterL;color:#C9D2EA;opacity:${rise(t, 76.6)}">Pay in full or monthly. See pricing at deedmade.com</div>`;
+    layer.innerHTML = html; layer.style.opacity = 1 - rise(t, 79.45, .3);
+  }
+  /* ---------- 79.8-91: stop renting, own it, end card ---------- */
+  else {
+    layer.style.opacity = 1;
+    if (t < 84.2) {
+      if (t >= 82.9) { const p = E.back(clamp((t - 82.92) / .4)); layer.innerHTML = `<div class="big" style="top:760px;font:800 230px/1 Brico;letter-spacing:-7px;color:var(--or);transform:scale(${1.5 - .5 * p}) translateY(${shake(82.95, 14)}px);opacity:${clamp((t - 82.92) / .1) * clamp((84.2 - t) / .25)}">Own it.</div>`; flashAt(82.92, .9, .35); rays(t, 82.92, 540, 880, 1); }
+    } else {
+      const el = $("#end"), a = 84.2; el.style.display = "block";
+      const st = (d, e) => { const p = E.out(clamp((t - a - d) / .5)); e.style.opacity = p; return p; };
+      const m = el.querySelector(".mark"), pm = E.back(clamp((t - a) / .55)); m.style.opacity = clamp((t - a) / .2); m.style.transform = `scale(${.7 + .3 * pm})`;
+      const w = el.querySelector(".word"), p1 = st(.25, w); w.style.transform = `translateX(-50%) translateY(${(1 - p1) * 30}px)`;
+      const g = el.querySelector(".tag"), p2 = st(.5, g); g.style.transform = `translateY(${(1 - p2) * 30}px)`;
+      const c = el.querySelector(".cta"), p3 = st(.9, c); c.style.transform = `translateX(-50%) translateY(${(1 - p3) * 30}px) scale(${1 + .025 * Math.sin(Math.max(0, t - a - 1.6) * 4)})`;
+      const f = el.querySelector(".fine"), p4 = st(1.2, f); f.style.transform = `translateY(${(1 - p4) * 24}px)`;
+      flashAt(84.2, .35, .3);
+    }
+  }
+  if (t < 69.3 || t >= 79.8) layer.style.opacity = 1;
+}
+window.VID = { dur: DUR };
+window.renderAt = async (t) => { pending = []; render(t); await Promise.all(pending); };
+</script></body></html>
