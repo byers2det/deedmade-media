@@ -1,0 +1,208 @@
+{
+ "segs": [
+  {
+   "a": 0,
+   "b": 11.52,
+   "out": 0.15,
+   "phrase": "kajabi"
+  },
+  {
+   "a": 11.74,
+   "b": 14.02,
+   "out": 11.89,
+   "phrase": "a login"
+  },
+  {
+   "a": 14.32,
+   "b": 21.86,
+   "out": 14.39,
+   "phrase": "add it up"
+  },
+  {
+   "a": 22.2,
+   "b": 25.46,
+   "out": 23.55,
+   "phrase": "so what if"
+  },
+  {
+   "a": 25.82,
+   "b": 31.12,
+   "out": 29.63,
+   "phrase": "this is deedmade"
+  },
+  {
+   "a": 31.26,
+   "b": 40.44,
+   "out": 35.15,
+   "phrase": "and watch how"
+  },
+  {
+   "a": 40.64,
+   "b": 44.48,
+   "out": 46.55,
+   "phrase": "already have"
+  },
+  {
+   "a": 44.68,
+   "b": 51.42,
+   "out": 50.61,
+   "phrase": "your own app"
+  },
+  {
+   "a": 51.66,
+   "b": 59.48,
+   "out": 57.57,
+   "phrase": "sell anything"
+  },
+  {
+   "a": 59.64,
+   "b": 66.68,
+   "out": 65.61,
+   "phrase": "coaching a"
+  },
+  {
+   "a": 66.86,
+   "b": 71.9,
+   "out": 72.87,
+   "phrase": "email marketing"
+  },
+  {
+   "a": 72.04,
+   "b": 76.68,
+   "out": 78.13,
+   "phrase": "and when you make"
+  },
+  {
+   "a": 76.92,
+   "b": 82.08,
+   "out": 83.99,
+   "phrase": "run it all"
+  },
+  {
+   "a": 82.36,
+   "b": 87.6,
+   "out": 89.37,
+   "phrase": "we know"
+  },
+  {
+   "a": 87.86,
+   "b": 90.36,
+   "out": 94.83,
+   "phrase": "say it with"
+  },
+  {
+   "a": 90.58,
+   "b": 97.76,
+   "out": 98.85,
+   "phrase": "and we priced"
+  },
+  {
+   "a": 97.94,
+   "b": 102.38,
+   "out": 106.25,
+   "phrase": "it runs on"
+  },
+  {
+   "a": 102.6,
+   "b": 112.08,
+   "out": 110.91,
+   "phrase": "build it free"
+  },
+  {
+   "a": 112.4,
+   "b": 117.44,
+   "out": 120.61,
+   "phrase": "stop renting"
+  }
+ ],
+ "K": {
+  "kajabi": 0.21,
+  "skool": 1.25,
+  "zoom": 2.21,
+  "calendly": 3.07,
+  "mailchimp": 4.13,
+  "squarespace": 5.07,
+  "shopify": 6.19,
+  "sportsengine": 7.31,
+  "howmany": 8.51,
+  "justto": 10.39,
+  "login": 12.01,
+  "bill": 13.29,
+  "addup": 14.51,
+  "365": 15.81,
+  "everymonth": 18.31,
+  "forever": 19.37,
+  "ownnone": 20.33,
+  "whatif": 23.67,
+  "became": 25.21,
+  "thisis": 29.75,
+  "deedmade": 30.49,
+  "yourwhole": 31.45,
+  "watch": 35.27,
+  "tellit": 37.51,
+  "typename": 38.75,
+  "tapalook": 39.75,
+  "thats": 40.73,
+  "already": 46.67,
+  "keepit": 48.03,
+  "moveover": 48.65,
+  "exactly": 49.63,
+  "ownapp": 50.73,
+  "community": 52.91,
+  "live": 54.17,
+  "calls": 55.31,
+  "sell": 57.69,
+  "products": 58.87,
+  "proposals": 61.27,
+  "contracts": 63.23,
+  "coaching": 65.73,
+  "registration": 66.77,
+  "games": 69.33,
+  "family": 70.87,
+  "email": 72.99,
+  "bring": 76.51,
+  "sale": 78.25,
+  "zero": 80.07,
+  "everydollar": 81.25,
+  "runall": 84.11,
+  "justtype": 86.09,
+  "everything": 87.67,
+  "included": 88.49,
+  "weknow": 89.49,
+  "toogood": 90.21,
+  "changing": 91.99,
+  "entrepreneur": 93.85,
+  "saywith": 94.95,
+  "owner": 96.11,
+  "priced": 98.97,
+  "whypay": 101.05,
+  "ownitall": 102.55,
+  "kajabialone": 105.01,
+  "accounts": 106.37,
+  "nobody": 108.31,
+  "yours": 109.91,
+  "buildfree": 111.03,
+  "preview": 112.37,
+  "test": 114.59,
+  "nocard": 115.97,
+  "flexible": 118.95,
+  "stop": 120.73,
+  "ownit": 121.99,
+  "buildyours": 122.77,
+  "dotcom": 124.35,
+  "voend": 125.65
+ },
+ "jing": {
+  "at": 126.0,
+  "len": 10.0,
+  "stings": [
+   128.48,
+   130.86,
+   133.24
+  ],
+  "mid": [
+   26.3,
+   96.9
+  ]
+ }
+}
