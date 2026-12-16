@@ -1,0 +1,361 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:InterD;font-weight:500;src:url(/assets/inter-latin-500-normal.woff2)}
+@font-face{font-family:InterD;font-weight:600;src:url(/assets/inter-latin-600-normal.woff2)}
+@font-face{font-family:InterD;font-weight:700;src:url(/assets/inter-latin-700-normal.woff2)}
+@font-face{font-family:InterD;font-weight:800;src:url(/assets/inter-latin-800-normal.woff2)}
+html,body{margin:0;background:#000}
+#cv{position:relative;width:1080px;height:1920px;overflow:hidden;background:#000;font-family:InterD,sans-serif;color:#f5f5f7}
+.full{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover;display:none}
+canvas#gl{position:absolute;inset:0;width:1080px;height:1920px}
+#dom{position:absolute;inset:0}
+.t{position:absolute;left:0;right:0;text-align:center;letter-spacing:-.035em;white-space:nowrap}
+.g{background:linear-gradient(90deg,#ff8a3d 0%,#ff4f7b 45%,#8f6bff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dim{color:#86868b}
+.x{position:relative;color:#f5f5f7;display:inline-block;margin:0 14px}.x:after{content:'';position:absolute;left:-6px;right:-6px;top:54%;height:5px;border-radius:3px;background:#ff453a;box-shadow:0 0 12px rgba(255,69,58,.7);transform-origin:0 50%;transform:scaleX(var(--k,0))}
+#lab{position:absolute;left:50%;top:1836px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;font:600 24px/1 InterD;color:#a1a1a6;white-space:nowrap}
+#lab i{width:10px;height:10px;border-radius:50%;background:#ff453a;box-shadow:0 0 10px #ff453a}
+/* v6: no white flashes (James, 16 Dec 2026: distracting). One soft, warm glow where the apps become one light. */
+#flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 47%,rgba(255,238,220,.96) 0,rgba(255,160,100,.62) 17%,rgba(160,110,255,.26) 38%,rgba(0,0,0,0) 62%);opacity:0;pointer-events:none}
+#black{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+.fade{position:absolute;left:0;right:0;pointer-events:none}
+#grain{position:absolute;inset:0;width:1080px;height:1920px;opacity:.05;mix-blend-mode:overlay;pointer-events:none}
+</style></head><body><div id="cv">
+<img class="full" id="fA"><img class="full" id="fB">
+<canvas id="gl" width="1080" height="1920"></canvas>
+<div id="dom"></div>
+<div id="lab"><i></i><span id="labT"></span></div>
+<canvas id="grain" width="270" height="480"></canvas>
+<div id="flash"></div><div id="black"></div></div>
+<script type="importmap">{"imports":{"three":"/k3/node_modules/three/build/three.module.js","three/addons/":"/k3/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+const DATA = await (await fetch("/k3/data.json")).json(); const Q = new URLSearchParams(location.search), MATTE = Q.get("matte"), NEW = (Q.get("new") || "").split(",").filter(Boolean); // v6 patches: ?new=take,take films those takes from /takes6/; ?matte=laptop|phone draws only where that screen shows for (const w of [500, 600, 700, 800]) await document.fonts.load(`${w} 60px InterD`);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, p) => a + (b - a) * p;
+const E = { out: (p) => 1 - Math.pow(1 - p, 3), io: (p) => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2, out5: (p) => 1 - Math.pow(1 - p, 5), back: (p) => { const c = 1.4; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); } };
+const pad = (n) => String(n).padStart(5, "0");
+const REAL = "Real screen recording · not an AI rendering", AI = "AI-generated scene", MUSL = "Animated characters from the Deedmade™ musicals";
+
+/* ---------------- renderer ---------------- */
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("gl"), antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setSize(1080, 1920, false); renderer.setPixelRatio(1); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.setClearColor(0x000000, 0);
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+const cam = new THREE.PerspectiveCamera(32, 1080 / 1920, 0.1, 400);
+const comp = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1080, 1920, { type: THREE.HalfFloatType }));
+comp.addPass(new RenderPass(scene, cam)); const bloom = new UnrealBloomPass(new THREE.Vector2(540, 960), 0.4, 0.5, 0.97); comp.addPass(bloom); comp.addPass(new OutputPass());
+const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(-6, 8, 10); scene.add(key);
+const rim = new THREE.DirectionalLight(0xff8a3d, 3.5); rim.position.set(8, 2, -6); scene.add(rim);
+const rim2 = new THREE.DirectionalLight(0x8f6bff, 3.0); rim2.position.set(-8, -3, -6); scene.add(rim2);
+const loader = new THREE.TextureLoader(); const texCache = new Map();
+let BLACK = null;
+async function tex(url) { const tk = (url.match(/^\/takes\/([^/]+)\//) || [])[1]; if (tk && NEW.includes(tk)) url = url.replace("/takes/", "/takes6/"); if (texCache.has(url)) return texCache.get(url); let t; try { t = await loader.loadAsync(url); } catch (e) { if (!BLACK) { const c = document.createElement("canvas"); c.width = c.height = 4; BLACK = new THREE.CanvasTexture(c); } return BLACK; } t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; texCache.set(url, t); if (texCache.size > 40) { const k = texCache.keys().next().value; texCache.get(k).dispose(); texCache.delete(k); } return t; }
+const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+function roundAlpha(w, h, r) { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); g.fillStyle = "#000"; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; rr(g, 0, 0, w, h, r); g.fill(); return new THREE.CanvasTexture(c); }
+
+/* the 62 rented apps */
+function tileTex(name) { const c = document.createElement("canvas"); c.width = 512; c.height = 288; const g = c.getContext("2d");
+  rr(g, 4, 4, 504, 280, 54); const gr = g.createLinearGradient(0, 0, 512, 288); gr.addColorStop(0, "rgba(70,74,92,.92)"); gr.addColorStop(1, "rgba(22,24,32,.92)"); g.fillStyle = gr; g.fill(); g.lineWidth = 3; g.strokeStyle = "rgba(255,255,255,.35)"; g.stroke();
+  g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; let fs = 76; g.font = `700 ${fs}px InterD`; while (g.measureText(name).width > 430) { fs -= 4; g.font = `700 ${fs}px InterD`; } g.fillText(name, 256, 150);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+const tiles = new THREE.Group(); scene.add(tiles);
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const TL = DATA.rivals.map((n) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.8), new THREE.MeshBasicMaterial({ map: tileTex(n), transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+  m.userData = { ang: rnd() * Math.PI * 2, rad: 3.5 + rnd() * 9, z0: -20 - rnd() * 120, spin: (rnd() - .5) * 1.4, tilt: (rnd() - .5) * .9, d: rnd() }; tiles.add(m); return m; });
+
+/* phone */
+const phone = new THREE.Group(); scene.add(phone);
+const PW = 3.9, PH = 8.2, PD = .42;
+phone.add(new THREE.Mesh(new RoundedBoxGeometry(PW, PH, PD, 8, .55), new THREE.MeshPhysicalMaterial({ color: 0x2a2c33, metalness: 1, roughness: .28, clearcoat: 1, clearcoatRoughness: .15 })));
+const SW = PW - .26, SH = SW * 844 / 390;
+const pScreen = new THREE.MeshBasicMaterial({ alphaMap: roundAlpha(390, 844, 52), transparent: true, toneMapped: false, color: new THREE.Color(.97, .97, .97) });
+{ const m = new THREE.Mesh(new THREE.PlaneGeometry(SW, SH), pScreen); m.position.z = PD / 2 + .004; phone.add(m); }
+/* laptop: thin aluminium lid with a black bezel, and its base */
+const laptop = new THREE.Group(); scene.add(laptop);
+const LW = 9.6, LH = LW * 900 / 1440;
+const lid = new THREE.Group(); laptop.add(lid);
+lid.add(new THREE.Mesh(new RoundedBoxGeometry(LW + .55, LH + .6, .14, 6, .32), new THREE.MeshPhysicalMaterial({ color: 0x9a9ca3, metalness: 1, roughness: .32, clearcoat: .6 })));
+{ const bez = new THREE.Mesh(new RoundedBoxGeometry(LW + .38, LH + .42, .02, 4, .22), new THREE.MeshBasicMaterial({ color: 0x050505 })); bez.position.z = .072; lid.add(bez); }
+const lScreen = new THREE.MeshBasicMaterial({ toneMapped: false, color: new THREE.Color(.97, .97, .97) }); { const m = new THREE.Mesh(new THREE.PlaneGeometry(LW, LH), lScreen); m.position.set(0, .03, .084); lid.add(m); }
+lid.position.y = LH / 2 + .3;
+{ const base = new THREE.Mesh(new RoundedBoxGeometry(LW + 1.0, .24, 6.6, 6, .12), new THREE.MeshPhysicalMaterial({ color: 0xa4a6ad, metalness: 1, roughness: .3 })); base.position.set(0, 0, 3.2); laptop.add(base); }
+/* browser window for websites */
+const browser = new THREE.Group(); scene.add(browser);
+const BW = 8.4, BH = BW * 659 / 1080, BAR = .42;
+browser.add(new THREE.Mesh(new RoundedBoxGeometry(BW + .2, BH + BAR + .2, .16, 6, .3), new THREE.MeshPhysicalMaterial({ color: 0x1c1e25, metalness: .6, roughness: .35, clearcoat: 1 })));
+{ const c = document.createElement("canvas"); c.width = 1080; c.height = 54; const g = c.getContext("2d"); g.fillStyle = "#1b1d24"; g.fillRect(0, 0, 1080, 54); ["#ff5f57", "#febc2e", "#28c840"].forEach((col, i) => { g.fillStyle = col; g.beginPath(); g.arc(30 + i * 26, 27, 8, 0, 7); g.fill(); }); g.fillStyle = "#2a2d36"; rr(g, 300, 11, 480, 32, 16); g.fill();
+  const bar = new THREE.Mesh(new THREE.PlaneGeometry(BW, BAR), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), toneMapped: false })); bar.position.set(0, BH / 2, .085); browser.add(bar); }
+const bScreen = new THREE.MeshBasicMaterial({ toneMapped: false }); { const m = new THREE.Mesh(new THREE.PlaneGeometry(BW, BH), bScreen); m.position.set(0, -BAR / 2, .085); browser.add(m); }
+const glowC = document.createElement("canvas"); glowC.width = glowC.height = 256; { const g = glowC.getContext("2d"); const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, "rgba(255,120,60,.55)"); gr.addColorStop(.45, "rgba(143,107,255,.22)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); }
+const glow = new THREE.Mesh(new THREE.PlaneGeometry(22, 22), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(glowC), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); glow.position.z = -8; glow.scale.setScalar(.75); scene.add(glow);
+
+/* ---------------- DOM ---------------- */
+const dom = document.getElementById("dom"), flash = document.getElementById("flash"), fA = document.getElementById("fA"), lab = document.getElementById("lab");
+let pend = [];
+function img(el, src) { el.style.display = "block"; if (el._s !== src) { el._s = src; el.src = src; pend.push(el.decode().catch(() => {})); } }
+function T(t, a, b, y, fs, h, w = 800, o = {}) { if (t < a - .05 || t > b + .05) return ""; const p = E.out5(clamp((t - a) / (o.d || .6))), q = E.io(clamp((t - (b - .3)) / .3));
+  return `<div class="t" style="${o.box ? o.box : o.wrap ? "white-space:normal;left:50px;right:50px;" : ""}top:${y}px;font:${w} ${fs}px/${o.lh || 1.06} InterD;opacity:${p * (1 - q)};filter:blur(${(1 - p) * 14 + q * 8}px);transform:translateY(${(1 - p) * 30}px)${o.tf || ""}">${h}</div>`; }
+const NB = "white-space:normal;left:40px;right:430px;";
+const INSTEAD = (t, a, b, names, y = 1600, wide = 0) => T(t, a, b, y - 58, 25, '<span class="dim" style="letter-spacing:.22em">INSTEAD OF</span>', 700, { box: wide ? "" : NB }) + T(t, a + .1, b, y, 38, names.map((n, i) => `<span class="x" style="--k:${E.out(clamp((t - a - .6 - i * .28) / .28))}">${n}</span>`).join(""), 600, { wrap: 1, lh: 1.5, box: wide ? "" : NB });
+const fadeTop = (h = 640, o = .92) => `<div class="fade" style="top:0;height:${h}px;background:linear-gradient(180deg,rgba(0,0,0,${o}),rgba(0,0,0,${o * .8}) 60%,rgba(0,0,0,0))"></div>`;
+const fadeBot = (h = 760, o = .92) => `<div class="fade" style="bottom:0;height:${h}px;background:linear-gradient(0deg,rgba(0,0,0,${o}),rgba(0,0,0,0))"></div>`;
+function grain(t) { const g = document.getElementById("grain").getContext("2d"), d = g.createImageData(270, 480); let s = (Math.floor(t * 30) * 7919) % 2147483647 || 1; for (let i = 0; i < d.data.length; i += 4) { s = (s * 16807) % 2147483647; const v = s & 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); }
+const frameOf = (t, a, b, n) => Math.min(n - 1, Math.max(0, Math.round(clamp((t - a) / (b - a)) * (n - 1))));
+
+/* a pair: the laptop in the middle, the phone in front of it (Apple-style), each playing a real recording */
+const TAKES = { e_course_desk: 60, e_course_phone: 60, e_community_desk: 75, e_community_phone: 75, e_live_desk: 45, e_live_phone: 45, e_calls_desk: 45, s_shop_desk: 60, s_shop_phone: 60, s_tickets_desk: 60, s_events_phone: 60, c_invoices_desk: 75, c_proposal_phone: 60, c_agree_desk: 60, c_sign_phone: 60, k_roster_desk: 75, k_family_phone: 75, k_season_desk: 75, k_league_phone: 60, k_portal_desk: 45, k_home_phone: 60, e_mail_desk: 75, e_home_phone: 60, p_imp: 110, e_portal_desk: 60, e_portal_phone: 60, p_ask: 96, e_home_desk: 60 };
+const LY = -1.5, LS = .74, PX = 1.75, PY = -3.0, PS = .45, PZ = 6.2;
+async function pair(t, a, b, desk, ph, o = {}) {
+  laptop.visible = true; phone.visible = !!ph; glow.visible = true; glow.material.opacity = .55;
+  lScreen.map = await tex(`/takes/${desk}/f${pad(o.df ? o.df(t) : frameOf(t, a, b, TAKES[desk]))}.jpg`); lScreen.needsUpdate = true;
+  if (ph) { pScreen.map = await tex(`/takes/${ph}/f${pad(o.pf ? o.pf(t) : frameOf(t, a + .2, b, TAKES[ph]))}.jpg`); pScreen.needsUpdate = true; }
+  const p = E.out5(clamp((t - a) / .9)), q = E.io(clamp((t - (b - .45)) / .45)), d = (t - a) / (b - a);
+  laptop.position.set(lerp(o.from || 0, 0, p) - q * 2, LY + (o.ly || 0), lerp(-10, -1, p) - q * 4); laptop.rotation.set(.18, -.28 + .16 * d, 0); lid.rotation.x = -.16; laptop.scale.setScalar(LS);
+  phone.position.set(lerp(9, PX, p) + q * 6, PY + (o.py || 0), PZ); phone.rotation.set(.04, -.42 + .12 * d, .02); phone.scale.setScalar(PS);
+  cam.position.set(Math.sin(t * .25) * .4, .4, 24 - 1.2 * d); cam.lookAt(0, -.6, 0);
+}
+
+TAKES.b_build = 2269;
+
+/* ---------------- the timeline: every time comes from James's one take (plan5.json) ---------------- */
+const PLAN = await (await fetch("/k3/plan5.json")).json(), K = PLAN.K;
+const JING = PLAN.jing;
+const DUR = Math.ceil((JING.at + JING.len + .6) * 30) / 30;
+window.DUR = DUR;
+const HOOK = [["Kajabi", K.kajabi], ["Skool", K.skool], ["Zoom", K.zoom], ["Calendly", K.calendly], ["Mailchimp", K.mailchimp], ["Squarespace", K.squarespace], ["Shopify", K.shopify], ["SportsEngine", K.sportsengine]];
+const NAMES_END = K.howmany - .25;
+const RECEIPT = [["Kajabi Growth", "~$249.00"], ["Circle Professional", "~$89.00"], ["Zoom Pro", "~$16.99"], ["Calendly Standard", "~$10.00"]];
+const RIVALS_NOTE = "Approximate monthly list prices, checked Oct 2026. Check each provider for current pricing.";
+const IMPL = K.became + 1.35; // the 62 apps collapse into one light
+const CHECK = [["Build it <span class=g>free.</span>", K.buildfree], ["Your real preview in <span class=g>about an hour.</span>", K.preview], ["Test <span class=g>everything.</span>", K.test], ["No credit card until you’ve<br><span class=g>tested and approved</span> it.", K.nocard], ["Flexible ways <span class=g>to pay.</span>", K.flexible]];
+const B0 = K.watch - .2, B1 = K.already - .2; // the builder
+// the builder recording, retimed: [time in the ad, second in the recording]
+const BMAP = [[B0, 1.5], [K.tellit - .05, 1.6], [K.tellit + 1.1, 3.3], [K.typename - .1, 40.1], [K.typename + 1.15, 42.6], [K.tapalook, 43.0], [K.thats + 3.0, 58.6], [K.thats + 3.05, 66.0], [B1, 75.0]];
+const bsec = (t) => { for (let i = 1; i < BMAP.length; i++) if (t <= BMAP[i][0]) { const [a, x] = BMAP[i - 1], [b, y] = BMAP[i]; return x + (y - x) * clamp((t - a) / (b - a)); } return BMAP[BMAP.length - 1][1]; };
+const bframe = (t) => Math.min(2268, Math.round(bsec(t) * 30));
+
+const WHITE = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), DARK = new THREE.MeshBasicMaterial({ color: 0x000000, toneMapped: false });
+function matte() {
+  const target = MATTE === "phone" ? pScreen : lScreen, keep = new Map();
+  scene.traverse((o) => { if (o.isMesh) { keep.set(o, o.material); if (o.material === target) { const w = WHITE.clone(); w.alphaMap = target.alphaMap || null; w.transparent = !!target.alphaMap; o.material = w; } else o.material = DARK; } });
+  [tiles, glow].forEach((o) => (o.visible = false));
+  const tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping; renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, cam); renderer.toneMapping = tm; renderer.setClearColor(0x000000, 0);
+  keep.forEach((m, o) => (o.material = m));
+  dom.style.filter = "brightness(0)"; lab.style.filter = "brightness(0)"; document.getElementById("grain").style.display = "none"; flash.style.opacity = 0; fA.style.display = "none";
+}
+window.renderAt = async (t) => {
+  pend = []; grain(t);
+  [tiles, phone, laptop, browser, glow].forEach((o) => (o.visible = false));
+  fA.style.display = "none"; fA.style.filter = "none"; fA.style.opacity = 1; fA.style.transform = "none";
+  let h = "", labTxt = "", fl = 0; bloom.strength = .35; bloom.threshold = .97;
+  cam.position.set(0, 0, 22); cam.lookAt(0, 0, 0);
+
+  /* HOOK: the rented apps slam in on each name; then the question */
+  if (t < K.login - .3) {
+    tiles.visible = true;
+    const seen = HOOK.filter((x) => t >= x[1] - .05).length, pull = E.io(clamp((t - NAMES_END) / 1.2));
+    cam.position.set(Math.sin(t * .35) * .6, Math.cos(t * .3) * .3, 14 - 2 * E.io(clamp(t / 11))); cam.lookAt(0, 0, 0);
+    TL.forEach((m, i) => { const u = m.userData; const vis = i < seen * 8 || t > NAMES_END ? 1 : 0; const z = -58 + (((u.z0 + 140) + t * (16 + u.d * 10)) % 70); const a = u.ang + t * .35 * (u.d > .5 ? 1 : -1);
+      m.position.set(Math.cos(a) * u.rad, Math.sin(a) * u.rad * 1.4, z); m.rotation.set(u.tilt, u.spin * t, u.tilt * .5); m.scale.setScalar(1);
+      m.material.opacity = vis * clamp((z + 58) / 12) * clamp((11 - z) / 3) * (t < NAMES_END ? .55 : lerp(.55, 1, pull)) * (1 - clamp((t - (K.login - .7)) / .4)); m.visible = m.material.opacity > .01; });
+    const cur = HOOK.filter((x) => t >= x[1] - .05).pop();
+    if (cur && t < NAMES_END + .05) { const d = t - cur[1] + .05, p = E.out5(clamp(d / .18)); const big = 230 - Math.min(80, cur[0].length * 6);
+      h += `<div class="t" style="top:${880 - big / 2}px;font:800 ${big}px/1 InterD;letter-spacing:-.05em;opacity:${p};transform:scale(${1.6 - .6 * p});filter:blur(${(1 - p) * 18}px);text-shadow:0 0 60px rgba(255,120,60,.35)">${cur[0]}</div>`;
+      bloom.strength = .6; }
+    const cnt = Math.min(62, Math.round(62 * E.out(clamp(t / (NAMES_END + .2)))));
+    if (t > .1 && t < NAMES_END + .3) h += `<div class="t" style="top:1520px;font:700 40px InterD"><span class="dim">apps you rent:</span> <b style="font-variant-numeric:tabular-nums;color:#ff7a45">${cnt}</b></div>`;
+    h += t > NAMES_END ? fadeTop() : "";
+    const qe = K.login - .3;
+    h += T(t, K.howmany - .1, qe, 190, 104, "How many apps", 800) + T(t, K.howmany + .55, qe, 300, 104, "do you rent", 800) + T(t, K.justto - .1, qe, 420, 64, '<span class="g">just to run your business?</span>', 700);
+    if (t > NAMES_END) h += T(t, NAMES_END + .1, qe, 1520, 120, '<span class="g" style="font-variant-numeric:tabular-nums">62</span>', 800) + T(t, NAMES_END + .3, qe, 1660, 36, '<span class="dim">apps Deedmade™ replaces</span>', 600);
+  }
+  /* the tired owner */
+  else if (t < K.addup - .25) { const a = K.login - .3; img(fA, `/gen/tired/f${pad(Math.min(151, Math.round((t - a) * 30) + 1))}.jpg`); fA.style.opacity = clamp((t - a) / .3); fA.style.transform = `scale(${1.02 + .02 * (t - a)})`; labTxt = AI;
+    h += fadeBot() + T(t, K.login, K.addup, 1480, 70, "A login for this.", 700) + T(t, K.bill, K.addup, 1570, 70, '<span class="dim">A bill for that.</span>', 700); }
+  /* AHA 1: the receipt prints what renting really costs */
+  else if (t < K.ownnone - .25) {
+    const a = K.addup - .25; glow.visible = false;
+    const slot = E.out5(clamp((t - a) / .5));
+    let rows = "", y = 0; RECEIPT.forEach(([n, p], i) => { const s = K.addup + .35 + i * .42, q = E.out(clamp((t - s) / .25));
+      rows += `<div style="display:flex;justify-content:space-between;padding:16px 0;border-bottom:2px dashed rgba(0,0,0,.14);opacity:${q};transform:translateY(${(1 - q) * -10}px)"><span>${n}</span><b>${p}</b></div>`; });
+    const tot = clamp((t - (K["365"] + .25)) / .25), totN = Math.round(364.99 * E.out(clamp((t - (K["365"] + .1)) / .6)) * 100) / 100;
+    const grow = E.io(clamp((t - a) / ((K["365"] + .6) - a)));
+    h += `<div style="position:absolute;left:150px;right:150px;top:250px;height:24px;border-radius:12px;background:#15161b;box-shadow:0 0 0 2px rgba(255,255,255,.08) inset,0 10px 30px rgba(0,0,0,.6);opacity:${slot}"></div>
+      <div style="position:absolute;left:180px;right:180px;top:262px;height:${Math.round(110 + 880 * grow)}px;overflow:hidden">
+        <div style="position:absolute;left:0;right:0;bottom:0;background:#f3f0e8;color:#141414;padding:44px 54px 60px;font:600 40px/1.2 InterD;box-shadow:0 30px 80px rgba(0,0,0,.6);-webkit-mask:linear-gradient(180deg,#000 calc(100% - 22px),transparent calc(100% - 22px)),radial-gradient(circle at 18px 100%,transparent 16px,#000 17px) 0 100%/36px 22px repeat-x;mask:linear-gradient(180deg,#000 calc(100% - 22px),transparent calc(100% - 22px)),radial-gradient(circle at 18px 100%,transparent 16px,#000 17px) 0 100%/36px 22px repeat-x">
+          <div style="font:800 30px InterD;letter-spacing:.24em;color:#8a8577">YOUR MONTHLY RENT</div>${rows}
+          <div style="font:600 30px InterD;color:#8a8577;padding:14px 0 6px">+ the other apps you rent</div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;padding-top:22px;border-top:4px solid #141414;margin-top:10px;opacity:${tot}"><span style="font:800 44px InterD">TOTAL</span><b style="font:800 84px InterD;letter-spacing:-.04em;color:#e0311f">~$${totN.toFixed(0)}<span style="font-size:40px">/mo</span></b></div>
+        </div></div>`;
+    if (t > K.everymonth - .05) h += T(t, K.everymonth - .05, K.ownnone, 1330, 64, 'Every month.', 800);
+    if (t > K.forever - .05) { const s = E.back(clamp((t - K.forever + .02) / .3)); h += `<div class="t" style="top:1430px;transform:rotate(-7deg) scale(${2 - s});opacity:${clamp((t - K.forever + .02) / .08)}"><span style="display:inline-block;padding:14px 46px;border:9px solid #ff453a;border-radius:22px;color:#ff453a;font:900 120px/1 InterD;letter-spacing:.06em;text-shadow:0 0 30px rgba(255,69,58,.5);box-shadow:0 0 40px rgba(255,69,58,.35)">FOREVER</span></div>`; }
+    h += T(t, a + .3, K.ownnone, 1740, 22, `<span class="dim">${RIVALS_NOTE}</span>`, 500, { wrap: 1, lh: 1.4 });
+  }
+  /* the landlord: and you own none of it */
+  else if (t < K.whatif - .3) { const a = K.ownnone - .25; img(fA, `/gen/landlord/f${pad(Math.min(151, Math.round((t - a) * 30) + 1))}.jpg`); fA.style.opacity = clamp((t - a) / .2); fA.style.transform = `scale(${1.0 + .03 * (t - a)})`; labTxt = AI;
+    h += fadeBot() + T(t, K.ownnone, K.whatif - .3, 1520, 84, 'You own: <span class="g">nothing.</span>', 800); }
+  /* AHA 2: all 62 apps collapse into one light, and Deedmade is born from it */
+  else if (t < IMPL) {
+    tiles.visible = true; glow.visible = true; const a = K.whatif - .3;
+    const c = E.io(clamp((t - (K.became - .2)) / (IMPL - K.became + .1))), cin = E.out(clamp((t - a) / .7));
+    cam.position.set(Math.sin(t * .4) * .5, Math.cos(t * .3) * .3, 16 - 3 * c); cam.lookAt(0, 0, 0);
+    TL.forEach((m, i) => { const u = m.userData; const z = lerp(-8 - u.d * 30, 0, c); const ang = u.ang + t * (.5 + 2.5 * c) * (u.d > .5 ? 1 : -1), r = u.rad * (1 - c) * lerp(1.6, 1, cin);
+      m.position.set(Math.cos(ang) * r, Math.sin(ang) * r * 1.4, z); m.rotation.set(u.tilt * (1 - c), u.spin * t, u.tilt * .5); m.scale.setScalar(lerp(1, .15, c));
+      m.material.opacity = cin * (1 - clamp((c - .85) / .15)); m.visible = m.material.opacity > .01; });
+    glow.material.opacity = .3 + .9 * c; glow.scale.setScalar(.5 + .6 * c); bloom.strength = .5 + 1.1 * c * c; bloom.threshold = lerp(.9, .5, c);
+    fl = E.io(clamp((t - (IMPL - .45)) / .45)) * .72;
+    h += T(t, K.whatif - .1, IMPL - .05, 760, 92, 'What if all of it…', 800) + T(t, K.became - .05, IMPL - .05, 880, 100, '<span class="g">became one thing you own?</span>', 800, { wrap: 1 });
+  }
+  else if (t < B0) {
+    laptop.visible = phone.visible = glow.visible = true; labTxt = t > IMPL + .6 ? REAL : "";
+    const df = Math.min(59, Math.max(0, Math.round((t - IMPL - .5) * 14))), pf = Math.min(59, Math.max(0, Math.round((t - IMPL - .8) * 14)));
+    lScreen.map = await tex(`/takes/e_portal_desk/f${pad(df)}.jpg`); pScreen.map = await tex(`/takes/e_home_phone/f${pad(pf)}.jpg`);
+    const born = E.out5(clamp((t - IMPL) / 1.6)), q = E.io(clamp((t - (B0 - .4)) / .4));
+    cam.position.set(Math.sin(t * .3) * .5, .4, lerp(10, 24, born) - .25 * (t - IMPL)); cam.lookAt(0, -.6, 0);
+    laptop.position.set(0, LY, -1 - q * 6); laptop.rotation.set(.18, lerp(-2.2, -.22, born) + .02 * (t - IMPL), 0); lid.rotation.x = lerp(-1.5, -.16, E.out(clamp((t - IMPL - .2) / 1.4))); laptop.scale.setScalar(lerp(.2, LS, born));
+    phone.position.set(lerp(0, PX, born) + q * 6, PY, PZ); phone.rotation.set(.04, lerp(2.6, -.38, born), .02); phone.scale.setScalar(lerp(.1, PS, born));
+    glow.material.opacity = born * .7; bloom.strength = .35 + 1.0 * clamp(1 - (t - IMPL) / .5); if (t < IMPL + .4) bloom.threshold = .5; fl = (1 - E.io(clamp((t - IMPL) / .7))) * .72;
+    h += T(t, K.thisis - .05, B0, 140, 52, "This is", 600) + T(t, K.deedmade - .05, B0, 215, 124, '<span class="g">Deedmade™</span>', 800) + T(t, K.yourwhole - .05, B0, 365, 46, '<span class="dim">Your whole business, on one platform</span><br><b>with your name on it.</b>', 600, { lh: 1.3 });
+  }
+  /* AHA 3: the real builder, live */
+  else if (t < B1) {
+    labTxt = REAL;
+    await pair(t, B0, B1, "b_build", null, { df: bframe });
+    laptop.scale.setScalar(lerp(.2, .9, E.out5(clamp((t - B0) / .9))) * (1 + .03 * clamp((t - K.thats) / 4))); laptop.position.y = -1.85;
+    cam.position.set(Math.sin(t * .25) * .3, .4, 23.5 - .4 * clamp((t - B0) / (B1 - B0))); cam.lookAt(0, -.6, 0);
+    h += T(t, K.watch - .1, B1, 150, 86, 'Watch it become <span class="g">yours.</span>', 800);
+    const steps = [["1", "Tell it what you do", K.tellit], ["2", "Type your name", K.typename], ["3", "Tap a look", K.tapalook]];
+    steps.forEach(([n, s, a], i) => { const p = E.out5(clamp((t - a + .05) / .4)), on = t >= a && (i === 2 || t < steps[i + 1][2]);
+      h += `<div style="position:absolute;left:${70 + i * 320}px;top:1430px;width:300px;opacity:${p * (1 - clamp((t - (K.thats - .2)) / .3))};transform:translateY(${(1 - p) * 30}px)"><div style="display:flex;align-items:center;gap:14px;padding:18px 20px;border-radius:24px;background:${on ? "linear-gradient(90deg,#ff8a3d,#ff4f7b)" : "rgba(255,255,255,.08)"};box-shadow:0 0 0 1.5px rgba(255,255,255,.12) inset"><b style="font:800 34px InterD;opacity:.85">${n}</b><span style="font:700 30px/1.15 InterD">${s}</span></div></div>`; });
+    h += T(t, K.thats - .05, B1, 1440, 64, 'Changing <span class="g">live,</span> while you watch.', 800) + T(t, K.thats + .5, B1, 1540, 36, '<span class="dim">Your website and members app. Free to build. No card.</span>', 600);
+  }
+  /* your website: keep it, or moved over exactly */
+  else if (t < K.ownapp - .2) {
+    const a0 = B1, a1 = K.ownapp - .2; browser.visible = glow.visible = true; glow.material.opacity = .5; labTxt = REAL;
+    const sw = K.exactly - .7, sites = [["goldleaf", a0], ["salt-and-ember-supper-club", a0 + 1.0], ["ridgeline-roast-club", a0 + 1.9], ["field-and-frame", sw]]; let k = 0; for (let i = 0; i < 4; i++) if (t >= sites[i][1]) k = i;
+    const f = k === 3 ? 10 : Math.min(90, Math.round((t - sites[k][1]) * 30) + 15);
+    const tx = await tex(`/clips/${sites[k][0]}/f${pad(f)}.jpg`); tx.repeat.set(1, 659 / 1920); tx.offset.set(0, 1 - (548 + 659) / 1920); bScreen.map = tx; bScreen.needsUpdate = true;
+    const p = E.out5(clamp((t - a0) / .9)); browser.position.set(lerp(9, 0, p), .2, 0); browser.rotation.set(.12 + Math.sin(t * .4) * .03, lerp(-.8, -.22, p) + Math.sin(t * .35) * .1, 0); browser.scale.setScalar(.62);
+    if (t > sw) { const q = E.out5(clamp((t - sw) / .7)); browser.position.y = lerp(.2, 1.55, q); browser.scale.setScalar(lerp(.62, .5, q));
+      h += `<div style="position:absolute;left:70px;right:70px;top:${lerp(1900, 1000, q)}px;height:520px;border-radius:30px;overflow:hidden;background:#0b0d12;box-shadow:0 40px 100px rgba(0,0,0,.6),0 0 0 1.5px rgba(255,255,255,.14) inset"><div style="height:44px;background:#1b1d24;display:flex;align-items:center;padding:0 22px;font:600 22px InterD;color:#a1a1a6"><span style="width:12px;height:12px;border-radius:50%;background:#28c840;margin-right:14px"></span>yours, on Deedmade™</div><div style="position:relative;height:476px;overflow:hidden"><img src="/clips/field-and-frame/f00010.jpg" style="position:absolute;left:0;width:940px;top:${-548 * 940 / 1080}px;clip-path:inset(${548 * 940 / 1080}px 0 ${(1920 - 548 - 659) * 940 / 1080 + (659 * 940 / 1080 - 476) * (1 - clamp((t - sw - .3) / 1.0))}px 0)"></div></div></div>`;
+      if (t > K.exactly - .05) { const s = E.back(clamp((t - K.exactly) / .35)); h += `<div class="t" style="top:930px;font:800 92px/1 InterD;transform:rotate(-4deg) scale(${1.6 - .6 * s});opacity:${clamp((t - K.exactly) / .1)}"><span class="g">Exactly.</span></div>`; } }
+    h += T(t, K.already - .1, a1, 220, 96, 'Have a <span class="g">website?</span>') + T(t, K.keepit - .05, a1, 340, 46, '<span class="dim">Keep it, or we <b style="color:#f5f5f7">move it over exactly.</b></span>', 600) + INSTEAD(t, a0 + .3, a1, ["Squarespace", "Wix", "WordPress", "Webflow"], 1650, 1);
+  }
+  /* app + courses, community, live and calls */
+  else if (t < K.sell - .2) {
+    labTxt = REAL; const s1 = K.community - .2, s2 = K.live - .2, s3 = K.sell - .2, s0 = K.ownapp - .2;
+    if (t < s1) { await pair(t, s0, s1, "e_course_desk", "e_course_phone"); h += T(t, K.ownapp - .05, s1, 170, 96, 'Your own <span class="g">app.</span>') + T(t, K.ownapp + .6, s1, 285, 44, '<span class="dim">With your courses.</span>', 600) + INSTEAD(t, s0 + .2, s1, ["Kajabi", "Teachable", "Thinkific", "Vimeo"]); }
+    else if (t < s2) { await pair(t, s1, s2, "e_community_desk", "e_community_phone"); h += T(t, s1 + .1, s2, 170, 96, 'Your <span class="g">community.</span>') + INSTEAD(t, s1 + .15, s2, ["Skool", "Circle", "Discord", "Facebook Groups"]); }
+    else { const m = K.calls - .1; await pair(t, s2, s3, t < m ? "e_live_desk" : "e_calls_desk", "e_live_phone", { df: (x) => x < m ? frameOf(x, s2, m, 45) : frameOf(x, m, s3, 45) }); h += T(t, s2 + .1, s3, 170, 84, 'Live. 1:1 calls. <span class="g">Booking.</span>') + INSTEAD(t, s2 + .2, s3, ["Zoom", "StreamYard", "Calendly", "Acuity"]); }
+  }
+  /* sell anything; proposals, invoices, contracts */
+  else if (t < K.coaching - .2) {
+    labTxt = REAL; const s0 = K.sell - .2, s1 = K.proposals - .2, s2 = K.coaching - .2, m0 = K.products + .9, m1 = K.contracts - .1;
+    if (t < s1) { await pair(t, s0, s1, t < m0 ? "s_shop_desk" : "s_tickets_desk", t < m0 ? "s_shop_phone" : "s_events_phone", { df: (x) => x < m0 ? frameOf(x, s0, m0, 60) : frameOf(x, m0, s1, 60), pf: (x) => x < m0 ? frameOf(x, s0, m0, 60) : frameOf(x, m0, s1, 60) });
+      h += T(t, K.sell - .05, s1, 170, 100, 'Sell <span class="g">anything.</span>') + T(t, K.products - .05, s1, 290, 44, '<span class="dim">Products, downloads, tickets.</span>', 600) + INSTEAD(t, s0 + .3, s1, ["Shopify", "Gumroad", "Stan Store", "Eventbrite"]); }
+    else { await pair(t, s1, s2, t < m1 ? "c_invoices_desk" : "c_agree_desk", t < m1 ? "c_proposal_phone" : "c_sign_phone", { df: (x) => x < m1 ? frameOf(x, s1, m1, 75) : frameOf(x, m1, s2, 60), pf: (x) => x < m1 ? frameOf(x, s1, m1, 60) : frameOf(x, m1, s2, 60) });
+      h += T(t, K.proposals - .05, m1, 170, 84, 'Proposals & <span class="g">invoices.</span>') + T(t, m1, s2, 170, 84, 'Signed on their <span class="g">phone.</span>') + INSTEAD(t, s1 + .2, s2, ["FreshBooks", "DocuSign", "Typeform"]); }
+  }
+  /* the coach and the team */
+  else if (t < K.email - .2) {
+    labTxt = REAL; const a = K.coaching - .2, b = K.email - .2, m1 = K.registration + 1.5, m2 = K.family - .2;
+    const seg = t < m1 ? 0 : t < m2 ? 1 : 2, S = [[a, m1, "k_roster_desk", "k_family_phone"], [m1, m2, "k_season_desk", "k_league_phone"], [m2, b, "k_portal_desk", "k_home_phone"]][seg];
+    await pair(t, seg ? S[0] - .9 : S[0], S[1] + (seg < 2 ? .45 : 0), S[2], S[3], { df: (x) => frameOf(x, S[0], S[1], TAKES[S[2]]), pf: (x) => frameOf(x, S[0], S[1], TAKES[S[3]]) });
+    h += T(t, K.coaching - .05, K.registration - .1, 170, 96, 'Coaching a <span class="g">team?</span>') + T(t, K.registration - .1, b, 170, 70, 'Registration. Practices.<br>Games. <span class="g">Scores.</span>', 800, { lh: 1.1 });
+    h += T(t, K.family - .1, b, 1480, 50, '<span class="dim">Every family in the loop,</span><br><b>right on their <span class="g">phone.</span></b>', 700, { box: NB, lh: 1.3 }) + INSTEAD(t, a + .5, m2, ["SportsEngine", "TeamSnap", "Google Forms"]);
+  }
+  /* email marketing; bring every member */
+  else if (t < K.sale - .2) {
+    labTxt = REAL; const a = K.email - .2, m = K.bring - .25, b = K.sale - .2;
+    if (t < m) { await pair(t, a, m, "e_mail_desk", "e_home_phone"); h += T(t, K.email - .05, m, 170, 84, 'Email that <span class="g">runs itself.</span>') + INSTEAD(t, a + .2, m, ["Mailchimp", "Kit", "ActiveCampaign", "Flodesk"]); }
+    else { await pair(t, m, b, "p_imp", "e_portal_phone", { df: (x) => frameOf(x, m, b - .2, 110) }); h += T(t, m + .05, b, 170, 90, 'Bring <span class="g">every member.</span>') + INSTEAD(t, m + .1, b, ["Skool", "Kajabi", "Patreon", "Circle"]);
+      if (t > b - 1.0) { const k = E.back(clamp((t - (b - 1.0)) / .35)); h += `<div class="t" style="top:1340px;font:700 50px/1 InterD;transform:scale(${k});opacity:${clamp((b - t) / .15)}"><span style="padding:22px 40px;border-radius:40px;background:#30d158;color:#fff">✓ 212 members moved in</span></div>`; } }
+  }
+  /* AHA 4: zero percent */
+  else if (t < K.runall - .2) {
+    const a = K.sale - .2, z = K.zero - .05; glow.visible = true; glow.material.opacity = .25 + .6 * clamp((t - z) / .4);
+    h += T(t, K.sale - .05, K.runall - .2, 380, 70, 'And when you make a <span class="g">sale?</span>', 800);
+    if (t > z) { const s = E.back(clamp((t - z) / .4)), shake = 0;
+      h += `<div class="t" style="top:620px;font:900 420px/1 InterD;letter-spacing:-.07em;transform:translateX(${shake}px) scale(${1.8 - .8 * s});opacity:${clamp((t - z) / .08)};filter:drop-shadow(0 0 60px rgba(255,120,60,.45))"><span class="g">0%</span></div>`;
+      h += T(t, z + .35, K.runall - .2, 1090, 52, 'of your sales to Deedmade™', 700);
+      bloom.strength = .9; }
+    h += T(t, K.everydollar - .05, K.runall - .2, 1330, 84, 'Every dollar goes <span class="g">to you.</span>', 800, { wrap: 1 });
+    h += T(t, z + .5, K.runall - .2, 1740, 24, '<span class="dim">Payments go to your own Stripe or Whop account. Their card processing fees apply.</span>', 500, { wrap: 1, lh: 1.4 });
+  }
+  /* run it all from one place */
+  else if (t < K.everything - .3) {
+    labTxt = REAL; const a = K.runall - .2, m = K.justtype - .2, b = K.everything - .3;
+    await pair(t, a, b, t < m ? "e_portal_desk" : "p_ask", "e_portal_phone", { df: (x) => x < m ? frameOf(x, a, m, 60) : frameOf(x, m, b, 96) });
+    h += T(t, K.runall - .05, b, 170, 84, 'Run it all from <span class="g">one place.</span>', 800, { wrap: 1 }) + T(t, K.justtype - .05, b, 1520, 50, '<span class="dim">Just type what<br>you want to do.</span>', 700, { box: NB, lh: 1.3 });
+  }
+  /* everything, included: the wall of features */
+  else if (t < K.weknow - .2) {
+    const a = K.everything - .3, n = DATA.feats.length, w = (K.weknow - .2 - a) * .7;
+    h += `<div style="position:absolute;left:50px;right:50px;top:380px;display:flex;flex-wrap:wrap;justify-content:center;gap:14px 26px;font:600 31px/1.25 InterD">` + DATA.feats.map((f, i) => { const s = a + (i / n) * w + ((i * 37) % 11) * .02; const p = clamp((t - s) / .2); return `<span style="color:rgba(245,245,247,${.12 + .88 * p});text-shadow:0 0 ${18 * p * clamp(1 - (t - s - .2) / .4)}px rgba(255,140,60,.9)">${f}</span>`; }).join("") + `</div>`;
+    h += T(t, K.everything - .1, K.weknow - .2, 170, 104, 'Everything. <span class="g">Included.</span>') + fadeBot(380, 1);
+  }
+  /* AHA 5: we know... entrepre-OWNER */
+  else if (t < K.priced - .2) {
+    h += T(t, K.weknow - .1, K.changing - .3, 700, 120, "We know.", 800) + T(t, K.toogood - .05, K.changing - .3, 860, 56, '<span class="dim">It sounds too good to be true.</span>', 600);
+    if (t >= K.changing - .3) {
+      const morph = E.io(clamp((t - K.owner) / .5)), strike = E.out(clamp((t - (K.entrepreneur + .5)) / .5)), o = clamp((t - (K.changing - .3)) / .4);
+      h += `<div style="position:absolute;left:90px;right:90px;top:640px;opacity:${o}">
+        <div style="font:800 116px/1.1 InterD;letter-spacing:-.04em;white-space:nowrap">entrepre<span style="position:relative;display:inline-block"><span style="visibility:hidden">${morph > .5 ? "owner" : "neur"}</span><span style="position:absolute;left:0;top:0;opacity:${1 - morph};transform:translateY(${morph * 60}px)">neur</span><span style="position:absolute;left:0;top:0;opacity:${morph};transform:translateY(${(1 - morph) * -60}px) scale(${.9 + .1 * morph});transform-origin:0 50%" class="g">owner</span></span></div>
+        <div style="margin-top:22px;font:500 38px InterD;color:#86868b">${morph < .5 ? "/ˌän-trə-prə-ˈnər/" : "/ˌän-trə-prə-ˈō-nər/"} &nbsp;·&nbsp; <i>noun</i></div>
+        <div style="margin-top:56px;font:600 50px/1.3 InterD;position:relative;opacity:${1 - .55 * strike}">1. Someone who rents a dozen apps, pays a dozen bills, and owns none of them.<div style="position:absolute;left:-8px;right:-8px;top:50%;height:6px;background:#ff453a;transform-origin:0 50%;transform:scaleX(${strike});box-shadow:0 0 14px rgba(255,69,58,.7)"></div></div>
+        <div style="margin-top:50px;font:700 58px/1.25 InterD;opacity:${E.out(clamp((t - K.owner - .3) / .5))};transform:translateY(${(1 - E.out(clamp((t - K.owner - .3) / .5))) * 30}px)">2. Someone who <span class="g">owns</span> their whole business.</div></div>`;
+      h += T(t, K.changing - .1, K.priced - .2, 470, 44, '<span class="dim" style="letter-spacing:.2em">NEW DEFINITION</span>', 700);
+      if (t > K.owner) { glow.visible = true; glow.material.opacity = .5 * morph; }
+    }
+  }
+  /* a no-brainer: own it for less than a year of renting */
+  else if (t < K.accounts - .2) {
+    h += T(t, K.priced - .05, K.accounts - .2, 230, 100, 'Priced to be a<br><span class="g">no-brainer.</span>', 800, { lh: 1.08 });
+    const a = E.out5(clamp((t - K.whypay) / 1.1)), b = E.out5(clamp((t - K.ownitall) / 1.0));
+    h += `<div style="position:absolute;left:90px;right:90px;top:700px">
+      <div style="font:600 36px InterD;color:#a1a1a6;opacity:${a}">Renting Kajabi alone, one year</div>
+      <div style="margin-top:20px;height:120px;width:${900 * a}px;opacity:${a > .03 ? 1 : 0};border-radius:24px;background:linear-gradient(90deg,#ff453a,#ff7a6e);display:flex;align-items:center;justify-content:flex-end;padding-right:34px;box-sizing:border-box;font:800 64px InterD;box-shadow:0 20px 60px rgba(255,69,58,.35)">${a > .7 ? "~$2,988" : ""}</div>
+      <div style="margin-top:70px;font:600 36px InterD;color:#a1a1a6;opacity:${b}">Owning <b style="color:#f5f5f7">everything</b> with Deedmade™</div>
+      <div style="margin-top:20px;height:120px;width:${780 * b}px;opacity:${b > .03 ? 1 : 0};border-radius:24px;background:linear-gradient(90deg,#ff8a3d,#ff4f7b,#8f6bff);display:flex;align-items:center;padding-left:34px;box-sizing:border-box;font:800 56px InterD;white-space:nowrap;box-shadow:0 20px 60px rgba(255,120,60,.35)">${b > .7 ? "Less. And it’s yours." : ""}</div></div>`;
+    h += T(t, K.kajabialone - .4, K.accounts - .2, 1320, 52, 'Why rent, when you can <span class="g">own it for less?</span>', 700, { wrap: 1 });
+    h += T(t, K.whypay, K.accounts - .2, 1700, 24, '<span class="dim">Kajabi Growth, billed monthly: about $249 a month (list price, checked Oct 2026). Our price and payment options: deedmade.com</span>', 500, { wrap: 1, lh: 1.4 });
+  }
+  /* the barber: your own accounts */
+  else if (t < K.buildfree - .2) { const a = K.accounts - .2; img(fA, `/gen/barber/f${pad(Math.min(151, Math.round((t - a) * 30 * .95) + 1))}.jpg`); fA.style.transform = `scale(${1.02 + .015 * (t - a)})`; fA.style.opacity = clamp((t - a) / .3); labTxt = AI;
+    h += fadeBot(900) + T(t, K.accounts, K.nobody - .1, 1450, 84, 'On <span class="g">your own</span> accounts.') + T(t, K.nobody - .1, K.yours - .1, 1450, 84, 'Nobody can <span class="g">switch it off.</span>', 800, { wrap: 1 }) + T(t, K.yours - .1, K.buildfree - .2, 1430, 120, 'It’s <span class="g">yours.</span>'); }
+  /* the risk, gone */
+  else if (t < K.stop - .2) {
+    glow.visible = true; glow.material.opacity = .45;
+    let y = 380; CHECK.forEach(([tx, a], i) => { const p = E.out5(clamp((t - a + .1) / .55)), c = E.back(clamp((t - a - .15) / .35)); const big = i === 3;
+      h += `<div style="position:absolute;left:80px;right:80px;top:${y}px;display:flex;align-items:center;gap:34px;opacity:${p * (1 - clamp((t - (K.stop - .6)) / .4))};transform:translateX(${(1 - p) * -60}px);filter:blur(${(1 - p) * 10}px)"><div style="flex:none;width:92px;height:92px;border-radius:50%;background:#30d158;display:flex;align-items:center;justify-content:center;transform:scale(${c});box-shadow:0 10px 40px rgba(48,209,88,.45)"><svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><div style="font:800 ${big || i === 1 ? 56 : 72}px/1.12 InterD;letter-spacing:-.03em">${tx}</div></div>`; y += big ? 230 : i === 1 ? 190 : 170; });
+  }
+  /* stop renting, own it, the end card, and the jingle */
+  else {
+    h += T(t, K.stop - .05, K.ownit - .1, 860, 140, "Stop renting.");
+    if (t > K.ownit - .1 && t < K.buildyours - .15) { const p = E.back(clamp((t - K.ownit + .05) / .4)); h += `<div class="t" style="top:820px;font:800 210px/1 InterD;transform:scale(${1.5 - .5 * p});opacity:${clamp((t - K.ownit + .05) / .1) * clamp((K.buildyours - .15 - t) / .2)}"><span class="g">Own it.</span></div>`; bloom.strength = 1.2; }
+    if (t >= K.buildyours - .15) { const a = K.buildyours - .15, st = (d) => E.out5(clamp((t - a - d) / .6));
+      const beat = JING.stings.reduce((m, s) => Math.max(m, clamp(1 - Math.abs(t - s) / .18)), 0);
+      h += `<div style="position:absolute;left:0;right:0;top:430px;text-align:center;opacity:${st(0)};transform:scale(${(.8 + .2 * E.back(clamp((t - a) / .6))) * (1 + .06 * beat)})"><img src="/assets/deedmade-mark.svg" style="width:280px"></div>
+        <div style="position:absolute;left:0;right:0;top:800px;display:flex;justify-content:center;opacity:${st(.25)}"><img src="/assets/deedmade-logo-white.svg" style="width:700px"><span style="font:700 40px InterD;margin:4px 0 0 6px">™</span></div>
+        <div class="t" style="top:975px;font:800 80px/1.1 InterD;opacity:${st(.5)}">Stop renting. <span class="g">Own it.</span></div>
+        <div style="position:absolute;left:50%;top:1140px;transform:translateX(-50%) scale(${1 + .02 * Math.sin(Math.max(0, t - a - 1.5) * 4) + .05 * beat});opacity:${st(.8)};height:120px;padding:0 62px;border-radius:64px;background:linear-gradient(90deg,#ff8a3d,#ff4f7b);display:flex;align-items:center;font:800 50px/1 InterD;white-space:nowrap;box-shadow:0 20px 70px rgba(255,90,90,.45)">Build yours free · deedmade.com</div>
+        <div class="t" style="top:1320px;font:600 36px/1.5 InterD;opacity:${st(1.1)}"><span class="dim">No credit card until you’ve tested and approved it<br>Flexible ways to pay</span></div>`;
+      glow.visible = true; glow.material.opacity = .35 + .4 * beat; }
+  }
+  dom.innerHTML = h;
+  lab.style.opacity = labTxt ? 1 : 0; document.getElementById("labT").textContent = labTxt;
+  flash.style.opacity = fl;
+  document.getElementById("black").style.opacity = E.io(clamp((t - (DUR - 1.6)) / 1.5)); // the card holds, then eases to black
+  if (MATTE) return matte();
+  if ([tiles, phone, browser, laptop, glow].some((o) => o.visible)) comp.render(); else renderer.clear();
+  await Promise.all(pend);
+};
+window.READY = true;
+</script></body></html>

@@ -1,0 +1,52 @@
+[
+ {
+  "name": "k_family_phone",
+  "view": "phone",
+  "who": "member",
+  "pic": "reg-family",
+  "frames": 75,
+  "scroll": 700
+ },
+ {
+  "name": "k_league_phone",
+  "view": "phone",
+  "who": "member",
+  "pic": "reg-league",
+  "frames": 60,
+  "scroll": 300
+ },
+ {
+  "name": "k_home_phone",
+  "view": "phone",
+  "who": "member",
+  "path": "/",
+  "wait": 5000,
+  "frames": 60,
+  "scroll": 600
+ },
+ {
+  "name": "k_roster_desk",
+  "view": "desk",
+  "who": "owner",
+  "pic": "reg-roster",
+  "frames": 75,
+  "scroll": 350
+ },
+ {
+  "name": "k_season_desk",
+  "view": "desk",
+  "who": "owner",
+  "pic": "reg-season",
+  "frames": 75,
+  "scroll": 400
+ },
+ {
+  "name": "k_portal_desk",
+  "view": "desk",
+  "who": "owner",
+  "path": "/admin.html",
+  "wait": 6000,
+  "frames": 45,
+  "scroll": 500
+ }
+]

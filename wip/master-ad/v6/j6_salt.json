@@ -1,0 +1,6 @@
+[
+ {"name": "e_portal_desk", "view": "desk", "who": "owner", "path": "/admin.html", "wait": 6000, "frames": 60, "scroll": 600},
+ {"name": "e_home_phone", "view": "phone", "who": "member", "path": "/", "wait": 5000, "frames": 60, "scroll": 600},
+ {"name": "e_portal_phone", "view": "phone", "who": "owner", "path": "/admin.html", "wait": 6000, "frames": 60, "scroll": 700},
+ {"name": "e_calls_desk", "call": "/home/claude/deedmade-engine/outreach/briefs/ride-free-fearless-money/call.mp4", "client": "Priya Nair", "frames": 45, "step": 1, "hideSelf": true}
+]
