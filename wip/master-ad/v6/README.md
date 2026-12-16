@@ -15,6 +15,9 @@ the tiles name only tools on deedmade-engine's `tools/outreach/replaces.json` ("
 the end card holds, then eases to black.
 
 **To make it again**: `tools/setup.sh`-style working folder with `k3/` (master6.html, data.json, plan.json as plan5.json,
-`npm i three`), `assets/` (brand SVGs, Inter fonts), `takes6/` (from `film6.mjs` with `j6_salt.json` and, with
+`npm i three`), `assets/` (brand SVGs, Inter fonts), `takes6/` (from `film6.mjs` with `j6_salt.json`, run with
+`MODULES=live,calls,booking,realtime,studio,mail,events,shop,replays`, and, with
 `CLUB_SHAPE=1`, `club.json` + `j6_club.json`); `rend6.mjs` for each line of `python3 ranges.py`; `mix6.py`; `assemble6.py`;
 then `cuts.py` for the 20, 30 and 60 second cuts (fixed gain, each eases to black).
+
+`timeline.py` writes the segments and key times only: keep plan.json's `jing` block when running it again.
