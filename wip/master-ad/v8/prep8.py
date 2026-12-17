@@ -27,7 +27,7 @@ for n in DEV:
     for i in order[:1]:
         if sizes[i] < 20000: break
         m = ndimage.binary_fill_holes(lab == i + 1) if False else (lab == i + 1); q = corners(m)
-        cx, cy = np.mean([p[0] for p in q]), np.mean([p[1] for p in q]); q = [[p[0] + np.sign(p[0] - cx) * 2.5, p[1] + np.sign(p[1] - cy) * 2.5] for p in q]
+        cx, cy = np.mean([p[0] for p in q]), np.mean([p[1] for p in q]); q = [[p[0] + np.sign(p[0] - cx) * .8, p[1] + np.sign(p[1] - cy) * .8] for p in q]   # under a pixel past the green's edge, so no dark hairline shows and nothing of the recording hides under the bezel
         wq = (q[1][0] - q[0][0] + q[2][0] - q[3][0]) / 2; hq = (q[3][1] - q[0][1] + q[2][1] - q[1][1]) / 2
         screens.append({'kind': 'lap' if wq > hq else 'ph', 'q': [[round(p[0] / W, 5), round(p[1] / H, 5)] for p in q], 'aspect': round(wq / hq, 4)})
         hole = np.maximum(hole, gn * ndimage.binary_dilation(m, iterations=6))

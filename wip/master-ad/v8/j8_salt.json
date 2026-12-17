@@ -1,0 +1,10 @@
+[
+ {"name": "e_portal_desk", "view": "desk", "h": 892, "who": "owner", "path": "/admin.html", "wait": 6000, "frames": 60, "scroll": 420},
+ {"name": "p_ask", "view": "desk", "h": 892, "who": "owner", "path": "/admin.html", "wait": 6000, "frames": 96, "scroll": 0, "type": ["#fhAsk input, .fh-ask input, input[placeholder*='want to do']", "Send an email"]},
+ {"name": "e_live_desk", "view": "desk", "h": 892, "who": "member", "path": "/#live", "wait": 4500, "click": ["#sitEnter"], "frames": 45, "scroll": 0},
+ {"name": "p_imp", "view": "desk", "h": 846, "who": "owner", "path": "/import.html", "wait": 5000, "frames": 110, "scroll": 300},
+ {"name": "e_auto_desk", "view": "desk", "h": 846, "who": "owner", "rail": ["Marketing", "Email marketing"], "click": ["button:has-text('Automations')"], "wait": 5000, "frames": 75, "scroll": 120},
+ {"name": "e_home_phone", "view": "phone", "h": 776, "who": "member", "path": "/", "wait": 5000, "frames": 60, "scroll": 140},
+ {"name": "e_community_phone", "view": "phone", "h": 827, "who": "member", "path": "/community.html", "wait": 4500, "frames": 75, "scroll": 800},
+ {"name": "e_calls_desk", "h": 892, "call": "/home/claude/deedmade-engine/outreach/briefs/ride-free-fearless-money/call.mp4", "client": "Priya Nair", "frames": 45, "step": 1, "hideSelf": true}
+]

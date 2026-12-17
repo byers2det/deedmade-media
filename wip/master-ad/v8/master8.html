@@ -84,13 +84,9 @@ const EL = {};
 for (const [name, s] of Object.entries(SETS)) {
   const shot = document.createElement("div"); shot.className = "shot"; const cam = document.createElement("div"); cam.className = "cam"; shot.appendChild(cam);
   const o = { shot, cam, s, scr: null };
-  if (s.kind === "dev") { const sc = s.screen, lapK = sc.kind === "lap", cw = lapK ? 1440 : 390, ch = lapK ? 828 : 809, na = cw / ch, ca = clamp(sc.aspect, na * .96, na * 1.04);
-    const W = ca < na ? ch * ca : cw, H = ca > na ? cw / ca : ch, q = sc.q.map(PX);   // show almost all of the recording; never stretch it more than 4%
-    const d = document.createElement("div"); d.className = "scr"; d.style.cssText = `width:${W}px;height:${H}px;transform:${homography(W, H, q)}`;
-    const dx = -(cw - W) / 2, ih = lapK ? 828 : 759, top = lapK ? 0 : 50;
-    d.innerHTML = (lapK ? "" : `<div class="bar"><span>9:41</span><span>5G ▮▮▮</span></div>`) + `<img class="prev" style="left:${dx}px;top:${top}px;width:${cw}px;height:${ih}px"><img class="cur" style="left:${dx}px;top:${top}px;width:${cw}px;height:${ih}px">`;
-    cam.appendChild(d); o.scr = d; o.cur = d.querySelector(".cur"); o.prev = d.querySelector(".prev"); o.bar = d.querySelector(".bar");
-    const xs = q.map((p) => p[0]), ys = q.map((p) => p[1]); o.sbox = [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
+  if (s.kind === "dev") { const q = s.screen.q.map(PX), xs = q.map((p) => p[0]), ys = q.map((p) => p[1]);
+    const d = document.createElement("div"); d.className = "scr"; cam.appendChild(d); o.scr = d; o.q = q;
+    o.sbox = [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
     o.swidth = ((q[1][0] - q[0][0]) + (q[2][0] - q[3][0])) / 2;
     o.box = [s.box[0] * 10.8, s.box[1] * 19.2, (s.box[2] - s.box[0]) * 10.8, (s.box[3] - s.box[1]) * 19.2]; }
   const bg = document.createElement("img"); bg.className = "bg"; if (s.kind !== "ai") bg.src = `/set/${name}.${s.kind === "dev" ? "webp" : "jpg"}`; cam.appendChild(bg); o.bg = bg;
@@ -138,6 +134,20 @@ const SHOTS = [
   { a: s_end, b: DUR + 1, set: "t1", cam: [[30, 120, 990], [0, 0, 1080]] },
 ];
 for (const sh of SHOTS) { const o = EL[sh.set]; if (o.s.kind === "dev") { const end = fitEnd(o); sh.cam = [wider(end, sh.push || 1.12), end]; } }
+/* The screen: the WHOLE recording, its four corners on the screen's four corners. Nothing is cropped and nothing is zoomed
+   inside the screen; every recording is filmed in its screen's own shape (film8.mjs, "h"), so nothing is stretched either.
+   A phone's screen is its status bar (50) plus the recording. */
+const BAR = 50; window.FITS = [];
+for (const sh of SHOTS) { const o = EL[sh.set]; if (o.s.kind !== "dev") continue; const names = sh.takes.map((x) => x[0]), t0 = TK[names[0]], ph = o.s.screen.kind === "ph";
+  const W = t0.w, H = t0.h + (ph ? BAR : 0), same = names.every((n) => TK[n].w === t0.w && TK[n].h === t0.h);
+  if (!o.built) { o.built = [W, H]; o.scr.style.cssText = `width:${W}px;height:${H}px;transform:${homography(W, H, o.q)}`;
+    o.scr.innerHTML = (ph ? `<div class="bar"><span>9:41</span><span>5G ▮▮▮</span></div>` : "") + ["prev", "cur"].map((c) => `<img class="${c}" style="left:0;top:${ph ? BAR : 0}px;width:${t0.w}px;height:${t0.h}px">`).join("") + [[0, 0], [W, 0], [W, H], [0, H]].map(([x, y]) => `<i class="probe" style="position:absolute;left:${x}px;top:${y}px;width:0;height:0"></i>`).join("");
+    o.cur = o.scr.querySelector(".cur"); o.prev = o.scr.querySelector(".prev"); o.bar = o.scr.querySelector(".bar"); }
+  window.FITS.push({ shot: SHOTS.indexOf(sh), set: sh.set, recordings: names, recording: [t0.w, t0.h], screenContent: [W, H], sameSize: same && o.built[0] === W && o.built[1] === H, aspect: +(W / H).toFixed(4), quadAspect: o.s.screen.aspect, aspectOffPct: +(((W / H) / o.s.screen.aspect - 1) * 100).toFixed(2) }); }
+/* measured in the page: where the recording's four corners land (camera at rest), against the screen's corners */
+window.fitCheck = () => window.FITS.map((f) => { const o = EL[f.set]; o.shot.style.display = "block"; o.cam.style.transform = "none";
+  const err = [...o.scr.querySelectorAll(".probe")].map((p, i) => { const r = p.getBoundingClientRect(); return Math.hypot(r.left - o.q[i][0], r.top - o.q[i][1]); }); o.shot.style.display = "none";
+  return { ...f, cornerOffPx: +Math.max(...err).toFixed(2) }; });
 window.SHOTS = SHOTS.map((s) => ({ a: s.a, b: s.b, set: s.set, kind: EL[s.set].s.kind, screen: EL[s.set].s.screen?.kind }));
 function take(sh, t) { let k = 0; for (let i = 0; i < sh.takes.length; i++) if (t >= sh.takes[i][1]) k = i; const [n, a, b, fn] = sh.takes[k]; return [n, fn ? fn(t) : frameOf(t, a, b, N(n)), a, k]; }
 async function drawShot(sh, t, op, z, boxes) {

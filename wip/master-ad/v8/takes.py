@@ -8,6 +8,7 @@ for d in sorted(glob.glob(W + '/takes/*')):
     fs = sorted(glob.glob(d + '/f*.jpg')); n = os.path.basename(d); o = {'n': len(fs)}
     im = Image.open(fs[len(fs) // 2]).convert('RGB')
     if n.endswith('_phone'): o['top'] = list(Image.open(fs[0]).convert('RGB').getpixel((4, 4)))
+    o['w'] = 390 if n.endswith('_phone') else 1440; o['h'] = round(o['w'] * im.size[1] / im.size[0])   # the size it was filmed at
     a = im.resize((1, 1), Image.BOX).getpixel((0, 0)); o['avg'] = [int(x * .75) for x in a]
     out[n] = o
 json.dump(out, open(W + '/takes.json', 'w'))

@@ -1,4 +1,4 @@
-// node film-site.mjs <name=slug> ...   films each example's real website on a computer (1440x828, the laptop's own shape),
+// node film-site.mjs <name=slug> ...   films each example's real website on a computer (1440 wide, SITE_H tall: the laptop screen's own shape),
 // scrolling gently, as JPEG frames in $TAKES/<name>/ (v7: the "Have a website?" scene plays them inside the laptop)
 import { mkdirSync, writeFileSync, rmSync, mkdtempSync, existsSync, cpSync } from "node:fs";
 import { join } from "node:path"; import { tmpdir } from "node:os"; import { spawnSync } from "node:child_process";
@@ -14,7 +14,7 @@ for (const arg of process.argv.slice(2)) { const [name, slug] = arg.split("=");
     if (r.status !== 0) throw new Error("build: " + (r.stdout + r.stderr).slice(-300));
     const site = join(tmp, "dist", order.id, "site"); if (!existsSync(site)) throw new Error("no site in the build");
     if (s.files && existsSync(join(E, s.files))) cpSync(join(E, s.files), join(site, "assets/uploads"), { recursive: true }); // the example's own pictures and hero film
-    const srv = await serve({ "/": site }), c = await b.newContext({ viewport: { width: 1440, height: 828 }, deviceScaleFactor: 1.5 }); await localFonts(c, FONTS);
+    const srv = await serve({ "/": site }), c = await b.newContext({ viewport: { width: 1440, height: +(process.env.SITE_H || 828) }, deviceScaleFactor: 1.5 }); await localFonts(c, FONTS);
     const p = await c.newPage(); await p.goto(srv.url + "/", { waitUntil: "load" }); await p.waitForTimeout(3500);
     await p.addStyleTag({ content: ".preview-bar{display:none!important}" });
     const dir = `${OUT}/${name}`; rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });

@@ -110,9 +110,43 @@ camera straight-on… not cropped by the picture edge. There is no laptop and no
 Eight first-try stills with a laptop and a phone together (studio, yoga, kitchen, pass, consult, club, café) and the first yoga
 sample are not used: with both devices in one picture neither could reach its size while staying inside the frame.
 
+## The fix of 17 Dec (James: "The laptop screen graphics were cutoff in some frames")
+
+**Cause.** The recordings were v7's, filmed 1440x828 (1.74 wide to 1 tall) for v7's drawn laptop. The laptops in v8's stills
+have screens of 1.60 to 1.72 to 1, so the stage fitted each recording by "cover": it cropped 11 to 29 px off each side of every laptop
+recording and 4 to 8 px off each side of every phone recording (and stretched some up to 4%), and the screen's corners were set 2.5 px past the green. That cut the Owner's Portal's left rail, the
+builder's logo and the right-hand columns. Every device shot was affected, the six laptops with the
+narrowest screens (studio, home, bakery, kitchen, consultant, sideline) the most.
+
+**Fix.** No crop, no zoom inside a screen, no stretch: the whole recording frame is the screen, its four corners on the
+screen's four corners (`master8.html`). Every recording v8 uses was filmed again in its screen's own shape (`film8.mjs`, a
+job's `"h"`; `j8_*.json`; `SITE_H`; `BUILD_H`):
+
+| screens | filmed at | recordings |
+|---|---|---|
+| studio_l, home, bakery, kitchen, consult_l, club_l | 1440x892 | e_portal_desk, p_ask, b_build, w_goldleaf, w_salt, w_ridge, w_field, e_live_desk, e_calls_desk, c_invoices_desk, k_roster_desk, k_season_desk |
+| pass, cafe | 1440x846 | s_shop_desk, s_tickets_desk, e_auto_desk, p_imp |
+| studio_p | 390x776 (+50 status bar) | e_home_phone |
+| yoga | 390x827 (+50) | f_course_phone, e_community_phone |
+| consult_p | 390x786 (+50) | c_sign_phone |
+| club_p | 390x816 (+50) | k_home_phone |
+
+`bmap.json` was set again from the new builder film's marks. The screen corners now sit 0.8 px past the green's edge.
+
+    cd wip/master-ad/v8; export TAKES=$W/takes FONT_CACHE=<fonts> REC=$W/rec
+    MODULES=live,calls,booking,realtime,studio,mail,events,shop,replays node film8.mjs salt-and-ember-supper-club j8_salt.json
+    node film8.mjs firebrand-bbq-school j8_fire.json
+    MODULES=shop,events node film8.mjs order_music.json j8_music.json
+    MODULES=invoices,esign,forms node film8.mjs order_consult.json j8_consult.json
+    CLUB_SHAPE=1 node film8.mjs club.json j8_club.json
+    SITE_H=892 node film-site.mjs w_goldleaf=goldleaf-bench w_salt=salt-and-ember-supper-club w_ridge=ridgeline-roast-club w_field=field-and-frame
+    BUILD_H=892 node builder-film.mjs      # then: ffmpeg -i $REC/<file>.webm -vf fps=30 -q:v 2 -start_number 0 $W/takes/b_build/f%05d.jpg
+    node playcheck.mjs $W $W/play.json     # the fit of every device shot, that the recordings play, the screen boxes
+    node compare.mjs $W $W/cmp; python3 -I compare.py $W/cmp $W     # each device shot beside its raw recording frame
+
 ## Make it again
 
-The work folder `W` holds `takes/` (v7's recordings), `assets/` (Inter, the logo), `stills/` (the generated stills, named as
+The work folder `W` holds `takes/` (the recordings, filmed as above), `assets/` (Inter, the logo), `stills/` (the generated stills, named as
 above), `gen/<clip>/f00001.jpg…` (each clip at 30 fps, 1080x1920), `set/` and a link `v8 -> this folder`.
 
     python3 -I prep8.py $W/stills $W/set          # cut the green screens, write set/<name>.webp, -glow.png, .json
@@ -129,14 +163,19 @@ device comes within 40 px of the frame's edge on any frame, and notes each scree
 
 The generated stills are in `stills/` and the three clips in `clips/` (`ffmpeg -i clips/<name>.mp4 -vf "fps=30,scale=1080:1920:flags=lanczos" -q:v 2 $W/gen/<name>/f%05d.jpg`).
 
-## Checked (17 Dec 2026)
 
+## Checked (17 Dec 2026, after the fix)
+
+- The fit (`playcheck.json`, every device shot): the recording's four corners land on the screen's four corners, worst 0 px off
+  (measured in the page; the corners themselves sit 0.8 px past the green's edge). The recording's shape against the screen's:
+  worst 1.1% (bakery), limit 2%. Every recording in a shot is the same size as its screen.
+- Looked at: every device shot at the start, middle and end of its push, full size, beside the raw recording frame
+  (`compare.mjs`, `compare.py`): rails, headers, logos, right-hand columns and tab bars are whole in all 39.
 - Every frame (`check.json`): the smallest gap between any device and the frame's edge is 58 px (limit 40). No words over a
-  screen, none off the frame. Smallest label 24 px.
-- Screen width on the last frame of each device shot: laptops 713 to 777 px (smallest: bakery, 713), phones 425 to 494 px
-  (smallest: club_p, 425).
-- Leftover green (`greencheck.py`, every 10th frame, outside the screens): 0 pixels. Prepared stills: 0.
-- The recordings play (`playcheck.json`): 30 to 341 different recording frames per device shot.
-- Sound: v7's soundtrack file unchanged: -15.8 LUFS, peak -1.2 dBFS, voice 17.3 dB over the music, music in pauses and under
-  speech 0.1 dB apart, 0 of 19 sentence starts clipped. Cuts: 19.5 s, 26.1 s, 65.2 s.
-- Credits: 25 stills at 138 and 3 clips at 7,006 = 24,468 ElevenLabs credits.
+  screen, none off the frame.
+- Screen width on the last frame of each device shot: laptops 711 to 774 px (smallest: bakery, 711), phones 422 to 491 px
+  (smallest: club_p, 422).
+- Leftover green (`greencheck.py`, every 10th frame, outside the screens): 0 pixels.
+- The recordings play: 30 to 340 different recording frames per device shot.
+- Sound: v7's soundtrack file unchanged: -15.8 LUFS, peak -1.2 dBFS. Cuts: 19.5 s, 26.1 s, 65.2 s.
+- Credits: 25 stills at 138 and 3 clips at 7,006 = 24,468 ElevenLabs credits (none for the fix).
