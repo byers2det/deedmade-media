@@ -1,0 +1,11 @@
+# Leftover chroma green in the finished frames, outside the screens (the recordings themselves may be green).
+# python3 -I greencheck.py <frames folder> <playcheck.json>
+import sys, json, numpy as np
+from PIL import Image
+out, pj = sys.argv[1:3]; F = json.load(open(pj))['frames']; worst = (0, None); tot = 0
+for f, boxes in F.items():
+    A = np.asarray(Image.open(f'{out}/f{int(f):05d}.jpg').convert('RGB')).astype(np.int16); g = (A[..., 1] - np.maximum(A[..., 0], A[..., 2]) > 40) & (A[..., 1] > 90)
+    for x, y, w, h in boxes: g[max(0, y - 6):y + h + 6, max(0, x - 6):x + w + 6] = False
+    n = int(g.sum()); tot += n
+    if n > worst[0]: worst = (n, f)
+print('frames checked', len(F), '| chroma-green pixels outside screens, all frames together:', tot, '| worst frame:', worst)

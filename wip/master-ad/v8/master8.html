@@ -1,0 +1,295 @@
+<!doctype html><meta charset="utf-8"><title>Deedmade master ad v8</title>
+<style>
+@font-face{font-family:I;font-weight:500;src:url(/assets/inter-latin-500-normal.woff2)}@font-face{font-family:I;font-weight:600;src:url(/assets/inter-latin-600-normal.woff2)}@font-face{font-family:I;font-weight:700;src:url(/assets/inter-latin-700-normal.woff2)}@font-face{font-family:I;font-weight:800;src:url(/assets/inter-latin-800-normal.woff2)}
+html,body{margin:0;background:#000}
+#f{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:I;color:#fff;background:#03050C}
+.shot{position:absolute;inset:0;overflow:hidden;display:none}
+.cam{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+.cam img.bg{position:absolute;left:0;top:0;width:1080px;height:1920px;display:block}
+.scr{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;background:#05070d}
+.scr img{position:absolute;display:block}
+.scr .bar{position:absolute;left:0;right:0;top:0;height:50px;font:600 15px I;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0;box-sizing:border-box}
+.glow{position:absolute;left:0;top:0;width:1080px;height:1920px;mix-blend-mode:screen;-webkit-mask-size:100% 100%;mask-size:100% 100%}
+.ov{position:absolute;inset:0}
+.ov.dev{background:linear-gradient(180deg,rgba(4,7,16,.9) 0,rgba(4,7,16,.72) 300px,rgba(4,7,16,0) 760px,rgba(4,7,16,0) 1640px,rgba(4,7,16,.7) 1920px)}
+.ov.ai{background:linear-gradient(180deg,rgba(4,7,16,.5) 0,rgba(4,7,16,0) 320px,rgba(4,7,16,0) 1080px,rgba(4,7,16,.82) 1480px,rgba(4,7,16,.94) 1920px)}
+.ov.bg{background:radial-gradient(1200px 1500px at 50% 46%,rgba(4,7,16,.42),rgba(4,7,16,.72))}
+#world{position:absolute;inset:0;z-index:0}
+#dom{position:absolute;inset:0;z-index:1}
+.t{position:absolute;left:50px;right:50px;text-align:center;font-weight:800;line-height:1.06;letter-spacing:-.035em;color:#fff;white-space:nowrap;text-shadow:0 2px 26px rgba(2,4,10,.6)}
+.t.wrap{white-space:normal}
+.g{color:#FF7A2A}
+.s{color:#E3E9F8;letter-spacing:-.01em}
+.k{letter-spacing:.34em;color:#6CC4FF}
+.wm img{height:.82em;vertical-align:-.1em}.wm sup{font-size:.36em;font-weight:700;vertical-align:.9em;margin-left:.08em;letter-spacing:0;line-height:0}
+.io{color:#D2DAF0;font-weight:600;letter-spacing:0}.io b{font-weight:700;letter-spacing:.2em;font-size:.8em;margin-right:.7em;color:#8FA0C8}.io s{text-decoration-color:#FF7A2A;text-decoration-thickness:3px}
+.n{display:inline-block;width:1.25em;height:1.25em;line-height:1.25em;border-radius:50%;background:#FF7A2A;color:#fff;font-weight:800;margin-right:.45em;text-align:center}
+#lab{z-index:2;position:absolute;left:0;right:0;top:1852px;text-align:center;font:600 24px I;color:#C6D0EA;text-shadow:0 1px 12px rgba(0,0,0,.7)}#lab i{display:inline-block;width:10px;height:10px;border-radius:5px;background:#FF7A2A;margin-right:10px;vertical-align:2px}
+#black{z-index:3;position:absolute;inset:0;background:#000;opacity:0}
+.cta{position:absolute;left:50%;padding:0 70px;height:132px;border-radius:66px;background:linear-gradient(90deg,#FF6A1A,#FF8F3A);display:flex;align-items:center;font:800 54px I;white-space:nowrap;box-shadow:0 24px 80px rgba(255,106,26,.4)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-bottom:1.5px solid rgba(255,255,255,.12)}
+</style>
+<div id="f"><div id="world"></div><div id="dom"></div><div id="lab"></div><div id="black"></div></div>
+<script type="module">
+/* Master ad v8: "the commercial look". Every chapter is its own real-looking place (one generated still each, see README);
+   the real screen recordings play inside the devices in those places, warped onto the still's green screens and sitting
+   under the still itself, so bezels, rounded corners and fingers stay real. The camera pushes slowly on every shot. */
+const J = async (u) => (await fetch(u)).json();
+const [PLAN, DATA, TK, BM, SETS] = await Promise.all([J("/v8/plan.json"), J("/v8/data.json"), J("/takes.json"), J("/v8/bmap.json"), J("/v8/settings.json")]);
+const K = PLAN.K, DUR = 136.6; window.DUR = DUR;
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, p) => a + (b - a) * p;
+const E = { out: (p) => 1 - Math.pow(1 - p, 3), io: (p) => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2 };
+const pad = (n) => String(n).padStart(5, "0");
+const $ = (id) => document.getElementById(id);
+const dom = $("dom"), lab = $("lab"), world = $("world");
+const REAL = "<i></i>Real screens · the setting is AI-generated", AI = "<i></i>AI-generated scene";
+const WM = '<span class="wm"><img src="/assets/deedmade-logo-white.svg"><sup>™</sup></span>';
+async function setImg(el, src) { if (el.dataset.src !== src) { el.dataset.src = src; el.src = src; try { await el.decode(); } catch (e) { window.MISS = (window.MISS || []).concat(src); } } }
+const T = (t, a, b, top, size, html, o = {}) => { if (t < a || t >= b) return ""; const p = E.out(clamp((t - a) / .35)), q = clamp((b - t) / .25);
+  return `<div class="t ${o.cls || ""}" style="top:${top}px;font-size:${size}px;font-weight:${o.w || 800};line-height:${o.lh || 1.06};opacity:${(p * q).toFixed(3)};transform:translateY(${((1 - p) * 14).toFixed(1)}px);${o.css || ""}">${html}</div>`; };
+const KICK = (t, a, b, txt, top = 150) => T(t, a, b, top, 28, `<span class="k">${txt}</span>`, { w: 700 });
+const SUB = (t, a, b, top, html, size = 42) => T(t, a, b, top, size, `<span class="s">${html}</span>`, { w: 600, lh: 1.25, cls: "wrap", css: "left:70px;right:70px;" });
+const INSTEAD = (t, a, b, names, top = 512) => T(t, a, b, top, 33, `<span class="io"><b>INSTEAD OF</b><s>${names.join(" · ")}</s></span>`, { w: 600 });   // one quiet struck-through line
+const frameOf = (x, a, b, n) => Math.round(clamp((x - a) / (b - a)) * (n - 1));
+const CAP = { e_home_phone: .5 }; // a short page: stop before its footer comes up
+const N = (take) => Math.max(1, Math.round(TK[take].n * (CAP[take] || 1)));
+
+const HOOK = [["Kajabi", K.kajabi], ["Skool", K.skool], ["Zoom", K.zoom], ["Calendly", K.calendly], ["Mailchimp", K.mailchimp], ["Squarespace", K.squarespace], ["Shopify", K.shopify], ["SportsEngine", K.sportsengine]];
+const NAMES_END = K.howmany - .25, IMPL = K.became + 1.35, B0 = K.watch - .2, B1 = K.already - .2;
+const S_TIRED = K.login - .3, S_BILL = K.addup - .25, S_LAND = K.ownnone - .25, S_WHAT = K.whatif - .3;
+const BMAP = BM.map(([k, off, sec]) => [(k === "B0" ? B0 : k === "B1" ? B1 : K[k]) + off, sec]);
+const bsec = (t) => { for (let i = 1; i < BMAP.length; i++) if (t <= BMAP[i][0]) { const [a, x] = BMAP[i - 1], [b, y] = BMAP[i]; return x + (y - x) * clamp((t - a) / (b - a)); } return BMAP[BMAP.length - 1][1]; };
+const STMT = [["Kajabi Growth", "Courses, website and email", "249.00"], ["WebinarJam Starter", "Webinars", "49.00"], ["Shopify Basic", "Online shop", "39.00"], ["Zoom Workplace Pro", "Video calls", "16.99"], ["Calendly Standard", "Booking", "10.00"]];
+const CHECK = [["Build it <span class=g>free.</span>", K.buildfree], ["Your real preview<br>in <span class=g>about an hour.</span>", K.preview], ["Test <span class=g>everything.</span>", K.test], ["No credit card until you’ve<br><span class=g>tested and approved</span> it.", K.nocard], ["Flexible ways <span class=g>to pay.</span>", K.flexible]];
+
+/* the 62 apps as a quiet wall of type (no pills), all inside the frame */
+function wall(t, shown, o = {}) {
+  const spoken = HOOK.filter((x) => t >= x[1] - .05).map((x) => x[0]), cur = o.cur;
+  return `<div style="position:absolute;left:56px;right:56px;top:${o.top || 640}px;display:flex;flex-wrap:wrap;justify-content:center;gap:15px 26px;opacity:${o.op ?? 1};transform:scale(${o.sc ?? 1});transform-origin:50% ${o.oy || 300}px;font:600 31px/1 I;letter-spacing:-.01em;text-shadow:0 1px 14px rgba(2,4,10,.7)">` +
+    DATA.rivals.map((n, i) => { const on = i < shown || spoken.includes(n), hot = n === cur, said = spoken.includes(n);
+      return `<span style="white-space:nowrap;opacity:${on ? 1 : 0};color:${hot ? "#FF7A2A" : said ? "#fff" : "rgba(198,208,234,.62)"}">${n}</span>`; }).join("") + `</div>`;
+}
+
+/* ---- the settings: one generated still each; device stills carry their measured green screens and marked device boxes ---- */
+const PX = (p) => [p[0] * 1080, p[1] * 1920];
+function homography(w, h, q) { // maps (0,0)(w,0)(w,h)(0,h) onto the four corners q
+  const src = [[0, 0], [w, 0], [w, h], [0, h]], A = [], B = [];
+  for (let i = 0; i < 4; i++) { const [x, y] = src[i], [u, v] = q[i]; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); B.push(u); A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); B.push(v); }
+  for (let i = 0; i < 8; i++) { let m = i; for (let r = i + 1; r < 8; r++) if (Math.abs(A[r][i]) > Math.abs(A[m][i])) m = r; [A[i], A[m]] = [A[m], A[i]]; [B[i], B[m]] = [B[m], B[i]];
+    for (let r = 0; r < 8; r++) if (r !== i) { const f = A[r][i] / A[i][i]; for (let c = i; c < 8; c++) A[r][c] -= f * A[i][c]; B[r] -= f * B[i]; } }
+  const [a, b, c, d, e, f, g, hh] = B.map((x, i) => x / A[i][i]);
+  return `matrix3d(${a},${d},0,${g},${b},${e},0,${hh},0,0,1,0,${c},${f},0,1)`;
+}
+const EL = {};
+for (const [name, s] of Object.entries(SETS)) {
+  const shot = document.createElement("div"); shot.className = "shot"; const cam = document.createElement("div"); cam.className = "cam"; shot.appendChild(cam);
+  const o = { shot, cam, s, scr: null };
+  if (s.kind === "dev") { const sc = s.screen, lapK = sc.kind === "lap", cw = lapK ? 1440 : 390, ch = lapK ? 828 : 809, na = cw / ch, ca = clamp(sc.aspect, na * .96, na * 1.04);
+    const W = ca < na ? ch * ca : cw, H = ca > na ? cw / ca : ch, q = sc.q.map(PX);   // show almost all of the recording; never stretch it more than 4%
+    const d = document.createElement("div"); d.className = "scr"; d.style.cssText = `width:${W}px;height:${H}px;transform:${homography(W, H, q)}`;
+    const dx = -(cw - W) / 2, ih = lapK ? 828 : 759, top = lapK ? 0 : 50;
+    d.innerHTML = (lapK ? "" : `<div class="bar"><span>9:41</span><span>5G ▮▮▮</span></div>`) + `<img class="prev" style="left:${dx}px;top:${top}px;width:${cw}px;height:${ih}px"><img class="cur" style="left:${dx}px;top:${top}px;width:${cw}px;height:${ih}px">`;
+    cam.appendChild(d); o.scr = d; o.cur = d.querySelector(".cur"); o.prev = d.querySelector(".prev"); o.bar = d.querySelector(".bar");
+    const xs = q.map((p) => p[0]), ys = q.map((p) => p[1]); o.sbox = [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
+    o.swidth = ((q[1][0] - q[0][0]) + (q[2][0] - q[3][0])) / 2;
+    o.box = [s.box[0] * 10.8, s.box[1] * 19.2, (s.box[2] - s.box[0]) * 10.8, (s.box[3] - s.box[1]) * 19.2]; }
+  const bg = document.createElement("img"); bg.className = "bg"; if (s.kind !== "ai") bg.src = `/set/${name}.${s.kind === "dev" ? "webp" : "jpg"}`; cam.appendChild(bg); o.bg = bg;
+  if (s.kind === "dev") { const gl = document.createElement("div"); gl.className = "glow"; gl.style.webkitMaskImage = gl.style.maskImage = `url(/set/${name}-glow.png)`; cam.appendChild(gl); o.glow = gl; }
+  const ov = document.createElement("div"); ov.className = "ov " + s.kind; shot.appendChild(ov);
+  world.appendChild(shot); EL[name] = o;
+}
+/* a camera window is [x, y, width] in the still's 1080x1920 space. For a device shot the push ends as close as the device
+   allows: the whole device inside the frame, clear of the headline above and the label below. */
+function fitEnd(o, top = 612, bottom = 112, side = 58) { const [x, y, w, h] = o.box; let s = Math.min((1080 - 2 * side) / w, (1920 - top - bottom) / h, 1.6); s = Math.max(1, s);
+  const ww = 1080 / s, wh = 1920 / s; let wx = x + w / 2 - ww / 2, wy = y + h / 2 - ((top + 1920 - bottom) / 2) / s;
+  return [clamp(wx, 0, 1080 - ww), clamp(wy, 0, 1920 - wh), ww]; }
+function wider(win, k, o) { const [wx, wy, ww] = win, nw = Math.min(1080, ww * k), nh = nw * 16 / 9, cx = wx + ww / 2, cy = wy + ww * 16 / 18; return [clamp(cx - nw / 2, 0, 1080 - nw), clamp(cy - nh / 2 - (o?.up || 0), 0, 1920 - nh), nw]; }
+const XF = .42;
+/* ---- the shot list: [from, to, setting, dissolve in?, recordings [[take, from, to, frame function?]], camera] ---- */
+const s_app = K.ownapp - .2, s_com = K.community - .2, s_live = K.live - .2, s_sell = K.sell - .2, s_prop = K.proposals - .2, s_sign = K.contracts - .1, s_team = K.coaching - .2, s_fam = K.family - .2,
+  s_mail = K.email - .2, s_bring = K.bring - .25, s_zero = K.sale - .2, s_portal = K.runall - .2, s_all = K.everything - .3, s_know = K.weknow - .2, s_price = K.priced - .2, s_barber = K.accounts - .2, s_check = K.buildfree - .2, s_end = K.stop - .2,
+  s_phone = K.yourwhole - .15, m_calls = K.calls - .1, m_tix = K.products + .9, m_season = K.registration + 1.5, m_type = K.justtype - .2;
+const sites = [["w_goldleaf", B1], ["w_salt", B1 + 1.0], ["w_ridge", B1 + 1.9], ["w_field", K.exactly - .7]];
+const SHOTS = [
+  { a: 0, b: S_TIRED, set: "t1", cam: [[40, 70, 1000], [0, 0, 1080]] },
+  { a: S_TIRED, b: S_BILL, set: "p_tired", x: 1, clip: [.7, 1], cam: [[0, 0, 1080], [22, 30, 1036]] },
+  { a: S_BILL, b: S_LAND, set: "t2", cam: [[60, 0, 1010], [20, 60, 1040]] },
+  { a: S_LAND, b: S_WHAT, set: "p_empty", x: 1, clip: [.5, 1], cam: [[0, 0, 1080], [22, 20, 1036]] },
+  { a: S_WHAT, b: IMPL, set: "t1", cam: [[0, 0, 1080], [50, 110, 980]] },
+  { a: IMPL, b: s_phone, set: "studio_l", x: 1, takes: [["e_portal_desk", IMPL, 0, (t) => Math.min(N("e_portal_desk") - 1, Math.max(0, Math.round((t - IMPL - .5) * 9)))]], push: 1.2 },
+  { a: s_phone, b: B0, set: "studio_p", takes: [["e_home_phone", s_phone, B0]], push: 1.13 },
+  { a: B0, b: B1, set: "home", takes: [["b_build", B0, 0, (t) => Math.min(N("b_build") - 1, Math.round(bsec(t) * 30))]], push: 1.22 },
+  { a: B1, b: s_app, set: "bakery", x: 1, takes: sites.map(([n, a]) => [n, a, 0, (t) => Math.min(N(n) - 1, Math.round((t - a) * 24))]), push: 1.12 },
+  { a: s_app, b: s_live, set: "yoga", x: 1, takes: [["f_course_phone", s_app, s_com], ["e_community_phone", s_com, s_live]], push: 1.12 },
+  { a: s_live, b: s_sell, set: "kitchen", x: 1, takes: [["e_live_desk", s_live, m_calls], ["e_calls_desk", m_calls, s_sell]], push: 1.12 },
+  { a: s_sell, b: s_prop, set: "pass", x: 1, takes: [["s_shop_desk", s_sell, m_tix], ["s_tickets_desk", m_tix, s_prop]], push: 1.12 },
+  { a: s_prop, b: s_sign, set: "consult_l", x: 1, takes: [["c_invoices_desk", s_prop, s_sign]], push: 1.1 },
+  { a: s_sign, b: s_team, set: "consult_p", takes: [["c_sign_phone", s_sign, s_team]], push: 1.1 },
+  { a: s_team, b: s_fam, set: "club_l", x: 1, takes: [["k_roster_desk", s_team, m_season], ["k_season_desk", m_season, s_fam]], push: 1.14 },
+  { a: s_fam, b: s_mail, set: "club_p", takes: [["k_home_phone", s_fam, s_mail]], push: 1.1 },
+  { a: s_mail, b: s_zero, set: "cafe", x: 1, takes: [["e_auto_desk", s_mail, s_bring], ["p_imp", s_bring, s_zero]], push: 1.14 },
+  { a: s_zero, b: s_portal, set: "t3", cam: [[0, 0, 1080], [60, 150, 960]] },
+  { a: s_portal, b: s_all, set: "studio_l", x: 1, takes: [["e_portal_desk", s_portal, m_type], ["p_ask", m_type, s_all - .3]], push: 1.1 },
+  { a: s_all, b: s_know, set: "t4", cam: [[40, 60, 1000], [0, 0, 1080]] },
+  { a: s_know, b: s_price, set: "t3", x: 1, cam: [[70, 180, 940], [0, 20, 1080]] },
+  { a: s_price, b: s_barber, set: "t2", x: 1, cam: [[10, 40, 1050], [70, 0, 1000]] },
+  { a: s_barber, b: s_check, set: "p_barber", x: 1, clip: [0, .95], cam: [[0, 0, 1080], [20, 20, 1040]] },
+  { a: s_check, b: s_end, set: "t4", cam: [[0, 0, 1080], [50, 100, 980]] },
+  { a: s_end, b: DUR + 1, set: "t1", cam: [[30, 120, 990], [0, 0, 1080]] },
+];
+for (const sh of SHOTS) { const o = EL[sh.set]; if (o.s.kind === "dev") { const end = fitEnd(o); sh.cam = [wider(end, sh.push || 1.12), end]; } }
+window.SHOTS = SHOTS.map((s) => ({ a: s.a, b: s.b, set: s.set, kind: EL[s.set].s.kind, screen: EL[s.set].s.screen?.kind }));
+function take(sh, t) { let k = 0; for (let i = 0; i < sh.takes.length; i++) if (t >= sh.takes[i][1]) k = i; const [n, a, b, fn] = sh.takes[k]; return [n, fn ? fn(t) : frameOf(t, a, b, N(n)), a, k]; }
+async function drawShot(sh, t, op, z, boxes) {
+  const o = EL[sh.set], st = o.shot.style; st.display = "block"; st.opacity = op.toFixed(3); st.zIndex = z;
+  const p = clamp((t - sh.a) / (Math.min(sh.b, DUR) + XF - sh.a)), [A, B] = sh.cam, ww = A[2] * Math.pow(B[2] / A[2], p), cx = lerp(A[0] + A[2] / 2, B[0] + B[2] / 2, p), cy = lerp(A[1] + A[2] * 8 / 9, B[1] + B[2] * 8 / 9, p);
+  const s = 1080 / ww, wx = clamp(cx - ww / 2, 0, 1080 - ww), wy = clamp(cy - ww * 8 / 9, 0, 1920 - ww * 16 / 9);
+  o.cam.style.transform = `translate(${(-wx * s).toFixed(3)}px,${(-wy * s).toFixed(3)}px) scale(${s.toFixed(5)})`;
+  if (o.s.kind === "ai") { const [off, sp] = sh.clip, n = o.s.frames; await setImg(o.bg, `/gen/${sh.set}/f${pad(Math.min(n - 1, Math.max(0, Math.round((off + (t - sh.a) * sp) * 30))))}.jpg`); }
+  if (o.s.kind === "dev") { const [n, fr, since, k] = take(sh, t); await setImg(o.cur, `/takes/${n}/f${pad(fr)}.jpg`);
+    const mixing = k > 0 && t - since < .35; if (mixing) { const [pn, pf] = take(sh, since - .02); await setImg(o.prev, `/takes/${pn}/f${pad(pf)}.jpg`); o.prev.style.opacity = 1; } else o.prev.style.opacity = 0;
+    o.cur.style.opacity = mixing ? clamp((t - since) / .35).toFixed(3) : 1;
+    const c = TK[n].avg || [40, 60, 110]; o.glow.style.background = `rgb(${c})`; o.glow.style.opacity = .62;
+    if (o.bar) { const c2 = TK[n].top || [10, 12, 18], lum = c2[0] * .3 + c2[1] * .59 + c2[2] * .11; o.scr.style.background = `rgb(${c2})`; o.bar.style.color = lum > 140 ? "#111" : "#fff"; }
+    const m = (b) => [(b[0] - wx) * s, (b[1] - wy) * s, b[2] * s, b[3] * s], d = m(o.box);
+    boxes.push({ name: sh.set, shot: SHOTS.indexOf(sh), x: d[0], y: d[1], w: d[2], h: d[3], screen: m(o.sbox), sw: o.swidth * s, kind: o.s.screen.kind, op }); }
+}
+
+window.renderAt = async (t) => {
+  let h = "", labTxt = ""; const boxes = [];
+  /* the picture: this shot, and the one before it while it dissolves in */
+  let i = SHOTS.findIndex((s) => t >= s.a && t < s.b); if (i < 0) i = SHOTS.length - 1; const sh = SHOTS[i], mix = sh.x && t - sh.a < XF ? clamp((t - sh.a) / XF) : 1;
+  for (const o of Object.values(EL)) o.shot.style.display = "none";
+  if (mix < 1) await drawShot(SHOTS[i - 1], t, 1, 1, boxes);
+  await drawShot(sh, t, mix < 1 ? E.io(mix) : 1, 2, boxes);
+  const kind = EL[sh.set].s.kind; if (kind === "dev" && t - sh.a > .25) labTxt = REAL; if (kind === "ai") labTxt = AI;
+
+  /* 1. the names, the wall of 62, the question */
+  if (t < S_TIRED) {
+    const out = clamp((S_TIRED - t) / .3), cur = HOOK.filter((x) => t >= x[1] - .05).pop();
+    const cnt = Math.min(62, Math.round(62 * E.out(clamp(t / (NAMES_END + .2)))));
+    h += `<div style="opacity:${out}">`;
+    if (cur && t < NAMES_END) { const p = E.out(clamp((t - cur[1] + .05) / .22)), q = clamp((NAMES_END - t) / .2); const big = 190 - Math.min(70, cur[0].length * 6);
+      h += `<div class="t" style="top:${300 - big / 2}px;font-size:${big}px;letter-spacing:-.05em;opacity:${p * q};transform:translateY(${(1 - p) * 12}px)">${cur[0]}</div>`; }
+    if (t < NAMES_END) h += `<div class="t" style="top:470px;font-size:44px;font-weight:700;opacity:${clamp(t / .3) * clamp((NAMES_END - t) / .2)}"><span class="s">apps you rent:</span> <span class="g" style="font-variant-numeric:tabular-nums">${cnt}</span></div>`;
+    h += wall(t, cnt, { cur: cur && t < NAMES_END ? cur[0] : null });
+    h += T(t, K.howmany - .1, S_TIRED, 170, 100, "How many apps") + T(t, K.howmany + .55, S_TIRED, 282, 100, "do you rent") + T(t, K.justto - .1, S_TIRED, 410, 62, '<span class="g">just to run your business?</span>', { w: 700 });
+    h += T(t, NAMES_END + .1, S_TIRED, 1500, 140, '<span class="g" style="font-variant-numeric:tabular-nums">62</span>') + T(t, NAMES_END + .3, S_TIRED, 1668, 46, `<span class="s">apps ${WM} replaces</span>`, { w: 600 });
+    h += `</div>`;
+  }
+  /* 2. the tired owner */
+  else if (t < S_BILL) h += T(t, K.login, S_BILL, 1490, 84, "A login for this.") + T(t, K.bill, S_BILL, 1604, 84, 'A bill <span class="g">for that.</span>');
+  /* 3. the card statement: what renting really costs */
+  else if (t < S_LAND) {
+    const a = S_BILL, b = S_LAND, o = E.out(clamp((t - a) / .45)) * clamp((b - t) / .2);
+    let rows = ""; STMT.forEach(([m, w, p], i) => { const s = K.addup + .3 + i * .18, q = E.out(clamp((t - s) / .3));
+      rows += `<div class="row" style="opacity:${q}"><div><div style="font:800 46px I;letter-spacing:-.02em">${m}</div><div style="font:500 30px I;color:#B8C4E4;margin-top:6px">${w} · Recurring</div></div><div style="font:800 52px I;letter-spacing:-.02em;font-variant-numeric:tabular-nums">$${p}</div></div>`; });
+    const tot = E.out(clamp((t - K["365"] + .05) / .4));
+    h += KICK(t, a + .1, b, "WHAT RENTING REALLY COSTS", 96);
+    h += `<div style="position:absolute;left:40px;top:160px;width:1000px;height:1010px;box-sizing:border-box;padding:40px 48px;border-radius:44px;background:linear-gradient(180deg,rgba(19,28,58,.82),rgba(10,16,36,.9));box-shadow:0 40px 120px rgba(0,0,0,.6),inset 0 0 0 1.5px rgba(255,255,255,.16),inset 0 1.5px 0 rgba(255,255,255,.2);opacity:${o};transform:translateY(${(1 - E.out(clamp((t - a) / .45))) * 24}px)">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font:800 50px I;letter-spacing:-.02em">January 2027</div><div style="font:600 30px I;color:#B8C4E4">Card ending 4417</div></div>
+      <div style="font:700 26px I;letter-spacing:.24em;color:#6CC4FF;margin:14px 0 8px">RECURRING CHARGES</div>${rows}
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:30px;opacity:${tot}"><span style="font:700 42px I">Total this month</span><span class="g" style="font:800 124px/1 I;letter-spacing:-.05em;font-variant-numeric:tabular-nums">$363.99</span></div></div>`;
+    ["February 2027", "March 2027", "April 2027"].forEach((m, i) => { const s = K.everymonth - .1 + i * .22, p = E.out(clamp((t - s) / .45));
+      h += `<div style="position:absolute;left:88px;top:${1196 + i * 80 + (1 - p) * 30}px;width:904px;height:78px;box-sizing:border-box;border-bottom:1.5px solid rgba(255,255,255,.16);display:flex;justify-content:space-between;align-items:center;font:600 36px I;color:#DCE4F7;text-shadow:0 1px 14px rgba(2,4,10,.7);opacity:${p * clamp((b - t) / .3)}"><span>${m} · same five charges</span><span style="font-weight:800;color:#fff;font-variant-numeric:tabular-nums">$363.99</span></div>`; });
+    h += T(t, K.forever - .55, b, 1468, 66, 'That’s <span class="g" style="font-variant-numeric:tabular-nums">$4,367.88</span> a year.');
+    if (t >= K.everymonth - .05) { const p = E.out(clamp((t - K.everymonth + .05) / .35)), f = E.out(clamp((t - K.forever + .05) / .35));
+      h += `<div class="t" style="top:1582px;font-size:90px;opacity:${clamp((b - t) / .25)}"><span style="display:inline-block;opacity:${p}">Every month.</span> <span class="g" style="display:inline-block;opacity:${f}">Forever.</span></div>`; }
+    h += T(t, a + .3, b, 1756, 24, '<span style="color:#C6D0EA;letter-spacing:0">Monthly list prices from each company’s own pricing page, checked 17 Dec 2026.<br>Check each provider for current pricing.</span>', { w: 500, lh: 1.4 });
+  }
+  /* 4. you own: nothing */
+  else if (t < S_WHAT) h += T(t, K.ownnone, S_WHAT, 1520, 108, 'You own: <span class="g">nothing.</span>');
+  /* 5. what if all of it became one thing you own */
+  else if (t < IMPL) {
+    const c = E.io(clamp((t - (K.became - .2)) / (IMPL - K.became))), cin = clamp((t - S_WHAT) / .6);
+    h += wall(t, 62, { top: 760, op: (cin * (1 - c) * .95).toFixed(3), sc: lerp(1, .2, c).toFixed(3), oy: 300 });
+    h += `<div style="position:absolute;left:190px;top:760px;width:700px;height:700px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,170,90,.5),rgba(31,79,255,.34) 48%,transparent);opacity:${(c * clamp((IMPL - t) / .5 + .25)).toFixed(3)};transform:scale(${lerp(.4, 1.25, c)})"></div>`;
+    h += T(t, K.whatif - .1, IMPL - .05, 300, 96, "What if all of it…") + T(t, K.became - .05, IMPL - .05, 420, 96, '<span class="g">became one thing<br>you own?</span>', { cls: "wrap" });
+  }
+  /* 6. the reveal: the Owner's Portal on the laptop, then the members app on the phone */
+  else if (t < B0) h += KICK(t, IMPL + .5, B0, "INTRODUCING") + T(t, K.thisis - .05, B0, 214, 100, `This is ${WM}`) + SUB(t, K.yourwhole - .05, B0, 362, "Your whole business, on one platform,<br><b style=\"color:#fff\">with your name on it.</b>", 44);
+  /* 7. the real builder */
+  else if (t < B1) { const sw = K.thats - .15;
+    h += KICK(t, B0 + .1, B1, "THE REAL BUILDER") + T(t, K.watch - .1, sw, 214, 92, 'Watch it become <span class="g">yours.</span>');
+    const steps = [["1", "Tell it what you do", K.tellit], ["2", "Type your name", K.typename], ["3", "Tap a look", K.tapalook]];
+    steps.forEach(([n, s, a], i) => { h += T(t, a - .05, i < 2 ? steps[i + 1][2] - .05 : sw, 356, 54, `<span class="n">${n}</span>${s}`, { w: 700 }); });
+    h += T(t, K.thats - .05, B1, 220, 64, 'Changing <span class="g">live,</span> while you watch.') + SUB(t, K.thats + .5, B1, 330, "Your website and members app.<br>Free to build. No card.", 44); }
+  /* 8. your website */
+  else if (t < s_app) { const a1 = s_app, sw = K.exactly - .12;
+    h += KICK(t, B1 + .1, a1, "YOUR WEBSITE") + T(t, K.already - .1, sw, 214, 96, 'Have a <span class="g">website?</span>') + SUB(t, K.keepit - .05, sw, 356, 'Keep it, or we <b style="color:#fff">move it over exactly.</b>', 46);
+    h += T(t, K.exactly - .05, a1, 220, 150, '<span class="g">Exactly.</span>') + INSTEAD(t, B1 + .3, a1, ["Squarespace", "Wix", "WordPress", "Webflow"]); }
+  /* 9. your own app with your courses, your community, live and calls */
+  else if (t < s_sell) {
+    if (t < s_com) h += KICK(t, s_app + .1, s_com, "YOUR MEMBERS") + T(t, K.ownapp - .05, s_com, 214, 100, 'Your own <span class="g">app.</span>') + SUB(t, K.ownapp + .6, s_com, 362, "With your courses.", 46) + INSTEAD(t, s_app + .2, s_com, ["Kajabi", "Teachable", "Thinkific", "Vimeo"]);
+    else if (t < s_live) h += KICK(t, s_com + .05, s_live, "YOUR MEMBERS") + T(t, s_com + .1, s_live, 214, 100, 'Your <span class="g">community.</span>') + INSTEAD(t, s_com + .15, s_live, ["Skool", "Circle", "Discord", "Facebook Groups"]);
+    else h += KICK(t, s_live + .05, s_sell, "FACE TO FACE") + T(t, s_live + .1, s_sell, 214, 86, 'Live. 1:1 calls. <span class="g">Booking.</span>') + INSTEAD(t, s_live + .2, s_sell, ["Zoom", "StreamYard", "Calendly", "Acuity"]); }
+  /* 10. sell anything; proposals, invoices, signed on their phone */
+  else if (t < s_team) {
+    if (t < s_prop) h += KICK(t, s_sell + .1, s_prop, "YOUR SHOP") + T(t, K.sell - .05, s_prop, 214, 104, 'Sell <span class="g">anything.</span>') + SUB(t, K.products - .05, s_prop, 366, "Products, downloads, tickets.", 46) + INSTEAD(t, s_sell + .3, s_prop, ["Shopify", "Gumroad", "Stan Store", "Eventbrite"]);
+    else h += KICK(t, s_prop + .1, s_team, "YOUR CLIENTS") + T(t, K.proposals - .05, s_sign, 214, 90, 'Proposals & <span class="g">invoices.</span>') + T(t, s_sign, s_team, 214, 90, 'Signed on their <span class="g">phone.</span>') + INSTEAD(t, s_prop + .2, s_team, ["FreshBooks", "DocuSign", "Typeform"]); }
+  /* 11. the coach and the team */
+  else if (t < s_mail) { const a = s_team, b = s_mail;
+    h += KICK(t, a + .1, b, "YOUR TEAM") + T(t, K.coaching - .05, K.registration - .1, 214, 98, 'Coaching a <span class="g">team?</span>') + T(t, K.registration - .1, s_fam, 204, 78, 'Registration. Practices.<br>Games. <span class="g">Scores.</span>', { lh: 1.12 });
+    h += INSTEAD(t, a + .5, s_fam, ["SportsEngine", "TeamSnap", "Google Forms"]) + T(t, s_fam, b, 204, 72, 'Every family in the loop,<br>right on their <span class="g">phone.</span>', { lh: 1.14 }); }
+  /* 12. email; bring every member */
+  else if (t < s_zero) { const a = s_mail, m = s_bring, b = s_zero;
+    if (t < m) h += KICK(t, a + .1, m, "YOUR LIST") + T(t, K.email - .05, m, 214, 90, 'Email that <span class="g">runs itself.</span>') + INSTEAD(t, a + .2, m, ["Mailchimp", "Kit", "ActiveCampaign", "Flodesk"]);
+    else h += KICK(t, m + .05, b, "MOVING IN") + T(t, m + .05, b, 214, 94, 'Bring <span class="g">every member.</span>') + INSTEAD(t, m + .1, b, ["Skool", "Kajabi", "Patreon", "Circle"]); }
+  /* 13. zero percent */
+  else if (t < s_portal) { const b = s_portal, z = K.zero - .05;
+    h += T(t, K.sale - .05, b, 330, 72, 'And when you make a <span class="g">sale?</span>');
+    h += T(t, z, b, 560, 440, '<span class="g">0%</span>', { css: "letter-spacing:-.07em;line-height:1;" }) + T(t, z + .35, b, 1040, 60, `of your sales to ${WM}`, { w: 700 });
+    h += T(t, K.everydollar - .05, b, 1280, 88, 'Every dollar goes <span class="g">to you.</span>');
+    h += T(t, z + .5, b, 1700, 28, '<span style="color:#DCE4F7;letter-spacing:0">Payments go to your own Stripe or Whop account.<br>Their card processing fees apply.</span>', { w: 500, lh: 1.4 }); }
+  /* 14. run it all from one place */
+  else if (t < s_all) { const a = s_portal, b = s_all;
+    h += KICK(t, a + .1, b, "YOUR OWNER'S PORTAL") + T(t, K.runall - .05, b, 214, 86, 'Run it all from <span class="g">one place.</span>') + T(t, K.justtype - .05, b, 356, 54, 'Just type what you <span class="g">want to do.</span>', { w: 700 }); }
+  /* 15. everything, included */
+  else if (t < s_know) { const a = s_all, b = s_know, n = DATA.feats.length, w = (b - a) * .7;
+    h += T(t, K.everything - .1, b, 196, 92, 'Everything. <span class="g">Included.</span>');
+    h += `<div style="position:absolute;left:50px;right:50px;top:400px;display:flex;flex-wrap:wrap;justify-content:center;gap:14px 26px;font:600 31px/1.25 I;color:#DCE4F7;text-shadow:0 1px 14px rgba(2,4,10,.7);opacity:${clamp((b - t) / .25)}">` + DATA.feats.map((f, i) => { const s = a + (i / n) * w + ((i * 37) % 11) * .02; return `<span style="opacity:${(.14 + .86 * clamp((t - s) / .25)).toFixed(3)}">${f}</span>`; }).join("") + `</div>`; }
+  /* 16. we know... the new definition */
+  else if (t < s_price) { const b = s_price, c = K.changing - .3;
+    h += T(t, K.weknow - .1, c, 720, 130, "We know.") + SUB(t, K.toogood - .05, c, 890, "It sounds too good to be true.", 56);
+    if (t >= c) { const morph = E.io(clamp((t - K.owner) / .5)), strike = E.out(clamp((t - (K.entrepreneur + .5)) / .5)), o = clamp((t - c) / .4) * clamp((b - t) / .25), two = E.out(clamp((t - K.owner - .3) / .5));
+      h += KICK(t, K.changing - .1, b, "NEW DEFINITION", 500);
+      h += `<div style="position:absolute;left:80px;right:80px;top:600px;opacity:${o};text-shadow:0 2px 26px rgba(2,4,10,.6)">
+        <div style="font:800 112px/1.1 I;letter-spacing:-.04em;white-space:nowrap">entrepre<span style="position:relative;display:inline-block"><span style="visibility:hidden">${morph > .5 ? "owner" : "neur"}</span><span style="position:absolute;left:0;top:0;opacity:${1 - morph}">neur</span><span class="g" style="position:absolute;left:0;top:0;opacity:${morph}">owner</span></span></div>
+        <div style="margin-top:22px;font:500 38px I;color:#B8C4E4">${morph < .5 ? "/ˌän-trə-prə-ˈnər/" : "/ˌän-trə-prə-ˈō-nər/"} &nbsp;·&nbsp; <i>noun</i></div>
+        <div style="margin-top:56px;font:600 50px/1.3 I;color:rgba(220,228,247,${1 - .4 * strike});text-decoration:line-through;text-decoration-thickness:5px;text-decoration-color:rgba(255,122,42,${strike})">1. Someone who rents a dozen apps, pays a dozen bills, and owns none of them.</div>
+        <div style="margin-top:50px;font:700 60px/1.25 I;opacity:${two};transform:translateY(${(1 - two) * 20}px)">2. Someone who <span class="g">owns</span> their whole business.</div></div>`; } }
+  /* 17. a no-brainer */
+  else if (t < s_barber) { const e = s_barber, a = E.out(clamp((t - K.whypay) / 1.1)), b = E.out(clamp((t - K.ownitall) / 1.0)), o = clamp((e - t) / .25);
+    h += T(t, K.priced - .05, e, 230, 100, 'Priced to be a<br><span class="g">no-brainer.</span>', { lh: 1.08 });
+    h += `<div style="position:absolute;left:90px;right:90px;top:700px;opacity:${o};text-shadow:0 1px 14px rgba(2,4,10,.6)">
+      <div style="font:600 40px I;color:#DCE4F7;opacity:${a}">Renting Kajabi alone, one year</div>
+      <div style="margin-top:20px;height:112px;width:${Math.round(900 * a)}px;opacity:${a > .03 ? 1 : 0};border-radius:56px;background:linear-gradient(90deg,rgba(70,86,128,.9),rgba(108,126,172,.9));display:flex;align-items:center;justify-content:flex-end;padding-right:44px;box-sizing:border-box;font:800 62px I;overflow:hidden;white-space:nowrap">${a > .5 ? "~$2,988" : ""}</div>
+      <div style="margin-top:70px;font:600 40px I;color:#DCE4F7;opacity:${b}">Owning <b style="color:#fff">everything</b> with <span style="font-size:46px">${WM}</span></div>
+      <div style="margin-top:20px;height:112px;width:${Math.round(700 * b)}px;opacity:${b > .03 ? 1 : 0};border-radius:56px;background:linear-gradient(90deg,#FF6A1A,#FF8F3A);display:flex;align-items:center;padding-left:44px;box-sizing:border-box;font:800 52px I;white-space:nowrap;overflow:hidden;text-shadow:none;box-shadow:0 20px 60px rgba(255,106,26,.3)">${b > .6 ? "Less. And it’s yours." : ""}</div></div>`;
+    h += T(t, K.kajabialone - .4, e, 1330, 60, 'Why rent, when you can<br><span class="g">own it for less?</span>', { lh: 1.15 });
+    h += T(t, K.whypay, e, 1700, 26, '<span style="color:#C6D0EA;letter-spacing:0">Kajabi Growth, billed monthly: about $249 a month (list price, checked Oct 2026).<br>Our price and payment options: deedmade.com</span>', { w: 500, lh: 1.4 }); }
+  /* 18. the barber: your own accounts */
+  else if (t < s_check) { const b = s_check;
+    h += T(t, K.accounts, K.nobody - .1, 1500, 90, 'On <span class="g">your own</span> accounts.') + T(t, K.nobody - .1, K.yours - .1, 1500, 84, 'Nobody can <span class="g">switch it off.</span>') + T(t, K.yours - .1, b, 1480, 136, 'It’s <span class="g">yours.</span>'); }
+  /* 19. the risk, gone */
+  else if (t < s_end) { const e = s_end; let y = 370;
+    CHECK.forEach(([tx, a], i) => { const p = E.out(clamp((t - a + .1) / .5)), c = E.out(clamp((t - a - .1) / .35)), two = i === 1 || i === 3;
+      h += `<div style="position:absolute;left:80px;right:70px;top:${y}px;display:flex;align-items:center;gap:36px;opacity:${p * clamp((e - t) / .3)};transform:translateY(${(1 - p) * 18}px);text-shadow:0 2px 26px rgba(2,4,10,.6)"><div style="flex:none;width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,#1F4FFF,#00A6FF);box-shadow:0 14px 44px rgba(31,79,255,.45);font:800 54px/96px I;text-align:center;opacity:${c}">✓</div><div style="font:800 ${two ? 60 : 68}px/1.14 I;letter-spacing:-.03em">${tx}</div></div>`;
+      y += two ? 290 : 230; }); }
+  /* 20. stop renting, own it, the end card */
+  else { const a = K.buildyours - .15, up = E.io(clamp((t - a) / .7)), st = (d) => E.out(clamp((t - a - d) / .6));
+    const p1 = E.out(clamp((t - K.stop + .05) / .35)), p2 = E.out(clamp((t - K.ownit + .05) / .35));
+    h += `<div style="position:absolute;left:0;right:0;top:500px;display:flex;justify-content:center;align-items:flex-start;opacity:${st(0)}"><img src="/assets/deedmade-logo-white.svg" style="width:700px"><span style="font:700 40px I;margin:2px 0 0 8px">™</span></div>`;
+    h += `<div class="t" style="top:${lerp(820, 760, up)}px;font-size:${lerp(124, 108, up)}px;line-height:1.08"><span style="opacity:${p1};display:inline-block">Stop renting.</span><br><span class="g" style="opacity:${p2};display:inline-block">Own it.</span></div>`;
+    h += `<div class="cta" style="top:1090px;opacity:${st(.2)};transform:translateX(-50%) translateY(${(1 - st(.2)) * 16}px)">Build yours free · deedmade.com</div>`;
+    h += `<div class="t wrap" style="top:1290px;font-size:40px;font-weight:600;line-height:1.35;opacity:${st(.45)}"><span class="s">No credit card until you’ve tested and approved it.<br>Flexible ways to pay.</span></div>`; }
+
+  dom.innerHTML = h; lab.innerHTML = labTxt; lab.style.opacity = labTxt ? 1 : 0;
+  $("black").style.opacity = clamp((t - (DUR - 1.5)) / 1.35);
+  const imgs = [...dom.querySelectorAll("img"), ...world.querySelectorAll("img.bg")].filter((i) => i.src); await Promise.all(imgs.map((i) => i.decode().catch(() => {})));
+  window.BOXES = boxes; window.SHOT = i;
+};
+await document.fonts.ready; await Promise.all([500, 600, 700, 800].map((w) => document.fonts.load(`${w} 40px I`)));
+await Promise.all([...world.querySelectorAll("img.bg")].filter((i) => i.src).map((i) => i.decode()));
+window.READY = true;
+</script>

@@ -1,0 +1,2 @@
+[{"name":"f_course_desk","view":"desk","who":"member","path":"/#course","wait":4500,"frames":60,"top":0,"scroll":110},
+ {"name":"f_course_phone","view":"phone","who":"member","path":"/#course","wait":4500,"frames":60,"top":0,"scroll":170}]

@@ -1,0 +1,142 @@
+# Master ad v8: "the commercial look" (17 Dec 2026)
+
+James on v7: "I love it!", then: "I want to ensure the 'D' in Deedmade is always the colored branded version" and "Is there a
+more awesome premium way to present the same thing but in a way that doesn't look like a templated slide show? Like, the blue
+and orange background is always there, can we make it more of a high end premium commercial?" He saw three sample frames and
+said "Yes!!!". This is that look for the whole film.
+
+**What stayed from v7:** the voice take, the script, every timing, the length (136.6 s, 1080x1920, 30 fps), the soulful score and
+its mix (`mix7.py`, byte for byte the same soundtrack), the screen recordings, the card statement's five rows and totals, the
+62-name hook, the 0% card, entrepre·owner, the price bars, the checklist, the end card. No flashes, shakes, sound effects or
+sung words.
+
+**What changed: how it is staged.**
+- Every chapter is its own real-looking place, shot like a commercial: one generated still per setting, with the brand's colours
+  in the light (cobalt-blue shadows and rim light, warm orange lamps) instead of a flat background.
+- The real screen recordings play inside the devices in those places. Each still was made with flat chroma-green screens;
+  `prep8.py` measures each screen's four corners, cuts the green out as a soft hole and cleans the green light off the things
+  around it. In the stage (`master8.html`) the recording is warped onto those corners and sits *under* the still, so bezels,
+  rounded corners, the notch and fingers stay real; a soft light in the recording's own colour falls where the green light fell.
+- One hero device per shot (a laptop, or a phone), always whole and inside the frame. A laptop and a phone together could not
+  both be big enough and both be inside the frame, so chapters cut between a laptop shot and a phone shot instead.
+- The camera moves on every shot: a slow push toward the device, a gentle drift on the type-led shots. Soft dissolves, or clean
+  cuts on the beat (the shorter cuts start on clean cuts).
+- One headline per shot over the picture on a soft dark scrim. "Instead of" names are one quiet struck-through line. The 62 apps
+  are a wall of type, not pills. The following months on the statement are plain lines.
+- Wherever "Deedmade" is on screen the real wordmark with the coloured D is used (`deedmade-logo-white.svg`, with a small ™).
+- The three people moments are new cinematic clips (no cartoon landlord), full frame, labelled "AI-generated scene".
+- Device shots are labelled "Real screens · the setting is AI-generated".
+
+## The shots
+
+| time (s) | setting | what plays |
+|---|---|---|
+| 0.0–11.7 | t1, dark studio | the eight spoken names, the wall of 62, the question |
+| 11.7–14.3 | p_tired (clip) | "A login for this. A bill for that." |
+| 14.3–20.1 | t2, desk with bills | the card statement, $363.99, $4,367.88 a year |
+| 20.1–23.4 | p_empty (clip) | "You own: nothing." |
+| 23.4–26.6 | t1 | "What if all of it… became one thing you own?" |
+| 26.6–31.3 | studio_l, laptop | reveal: the Owner's Portal (e_portal_desk) |
+| 31.3–35.1 | studio_p, phone | the members app (e_home_phone) |
+| 35.1–46.5 | home, laptop | the real builder (b_build) |
+| 46.5–50.5 | bakery, laptop | four websites moved over (w_goldleaf, w_salt, w_ridge, w_field) |
+| 50.5–54.0 | yoga, phone in hand | your own app with courses (f_course_phone), community (e_community_phone) |
+| 54.0–57.5 | kitchen, laptop | live (e_live_desk), 1:1 call (e_calls_desk) |
+| 57.5–61.1 | pass, laptop | shop (s_shop_desk), tickets (s_tickets_desk) |
+| 61.1–63.1 | consult_l, laptop | proposals and invoices (c_invoices_desk) |
+| 63.1–65.5 | consult_p, phone in hand | signed on their phone (c_sign_phone) |
+| 65.5–70.7 | club_l, laptop | roster (k_roster_desk), season and scores (k_season_desk) |
+| 70.7–72.8 | club_p, phone in hand | the family's phone (k_home_phone) |
+| 72.8–78.1 | cafe, laptop | email automations (e_auto_desk), bring every member (p_imp) |
+| 78.1–83.9 | t3, night window | 0% of your sales |
+| 83.9–87.4 | studio_l, laptop | the Owner's Portal, "just type" (e_portal_desk, p_ask) |
+| 87.4–89.3 | t4, studio corner | Everything. Included. |
+| 89.3–98.8 | t3 | We know… entrepre·owner |
+| 98.8–106.2 | t2 | the price bars |
+| 106.2–110.8 | p_barber (clip) | "On your own accounts… It's yours." |
+| 110.8–120.5 | t4 | the checklist |
+| 120.5–136.6 | t1 | Stop renting. Own it. The end card, fade to black |
+
+Because each shot has one device, these v7 recordings are not shown in v8 (each is the other device's view of a feature that is
+shown): f_course_desk, e_community_desk, e_live_phone, s_shop_phone, s_events_phone, c_proposal_phone, c_agree_desk,
+k_family_phone, k_league_phone, k_portal_desk, e_portal_phone.
+
+## The settings and their prompts
+
+All stills: `gpt-image-2.5-sunburst`, one take each, 9:16, 2K (1152x2048), upscaled once to 1728x3072 in `prep8.py`.
+(The bakery is the approved sample frame's still, 720x1280.) Nothing was regenerated.
+
+**Laptop settings** share this prompt, with the place, surface, light and props swapped:
+
+> Photorealistic vertical 9:16 photograph, shot like a high-end commercial on a full-frame cinema camera with a 50mm lens:
+> *[place]*. In the lower-middle of the picture one modern open laptop (thin dark aluminium, 16:9 widescreen display with thin
+> bezels) sits on *[surface]*; the laptop is large, its screen a little more than half the width of the picture. The screen is
+> perfectly flat, solid, uniform pure chroma-key green (#00FF00), evenly lit, with no reflections, no glare and no content. The
+> laptop faces the camera almost straight-on, is in sharp focus, and sits entirely inside the picture with generous empty space
+> on every side; nothing is cropped by the picture edge. There is no phone and no other device. The upper third of the picture
+> is calm, dark and out of focus, empty space for a title. Cinematic lighting: *[cobalt-blue shadows and blue rim light; warm
+> orange practical lights out of focus]*, shallow depth of field. *[props]* blurred at the edges. No logos, no text, no letters,
+> no signs, no brand marks, no people.
+
+| setting | place | surface | light | props |
+|---|---|---|---|---|
+| studio_l | a designer's studio desk at night | dark walnut desk | cobalt shadows, orange practical lamps, a night city window far behind, haze | colour swatches, a pencil cup, a small plant |
+| home | a cosy home desk in the early evening | light oak desk | cobalt dusk light from a window, one warm orange desk lamp | a mug, a notebook, a houseplant |
+| bakery | a bakery counter in warm morning light (the sample) | wooden counter | warm orange | bread, a baker out of focus |
+| kitchen | a family kitchen table at home in the early morning | wooden kitchen table | cool cobalt dawn light, a warm orange pendant lamp | a coffee cup, a bowl of oranges |
+| pass | the pass of a supper-club restaurant kitchen during evening service | brushed-steel pass counter | cobalt shadows, orange heat lamps and a glowing ember grill, a little steam | copper pans, a stack of plates |
+| consult_l | a consultant's desk in a glass-walled office at dusk, city lights far behind | dark stone desk | cobalt dusk, warm orange city lights and a brass desk lamp | a fountain pen, a leather notebook |
+| club_l | the sideline of a youth soccer field at dusk under floodlights | wooden team bench | cobalt dusk sky, warm orange floodlights; the pitch dark blue-grey, not bright green | a plain ball, cones, a whistle |
+| cafe | a small table in a quiet café in the evening | round marble café table | cobalt evening light from the window, warm orange pendant lamps | a flat white, a pastry |
+
+**Phone settings**: the same wording with the phone as the hero ("about 40 percent of the picture's width… The phone faces the
+camera straight-on… not cropped by the picture edge. There is no laptop and no other device."):
+- studio_p: the phone "stands upright in portrait on a small low metal stand on a dark walnut desk" in the designer's studio at night.
+- yoga: "a member's hand holds a modern smartphone upright in portrait in a calm yoga and fitness studio in the evening… warm orange lamps and candles… rolled yoga mats and a wooden floor blurred behind… Only the hand and the sleeve of a soft sweater are visible, no face."
+- consult_p: "a client's hand holds a modern smartphone upright in portrait above a dark stone desk in a glass-walled office at dusk… Only the hand and the cuff of a jacket are visible, no face."
+- club_p: "a parent's hand holds a modern smartphone upright in portrait at the sideline of a youth soccer field at dusk under floodlights… Only the hand and the sleeve of a coat are visible, no face."
+
+**Type-led settings** (85mm lens wide open, very dark, out of focus, "No devices, no screens, no logos, no text, no letters, no signs, no people"):
+- t1: "an empty designer's studio at night, the whole picture softly out of focus and very dark, lots of quiet negative space. Deep cobalt-blue shadows, a faint blue light on the far wall, and a few warm orange practical lamps as large soft bokeh circles low in the frame."
+- t2: "a dark desk at night seen from a low angle… blurred beyond reading, a loose pile of paper bills and envelopes, a plain bank card and a cold cup of coffee; the papers are blank blurs with no visible writing… one warm orange desk lamp glows as a soft bokeh in the upper corner."
+- t3: "a tall studio window at night with a few raindrops on the glass, the city beyond completely out of focus as soft bokeh lights in cobalt blue and warm orange."
+- t4: "the corner of a designer's studio at night… A dark plaster wall washed by a sweep of cobalt-blue light from the left, and one warm orange lamp glowing softly low on the right, its light pooling on a dark wooden shelf."
+
+**People** (one still, then one 5-second `bytedance-seedance-v2.5` clip from it, 720p, no sound; invented people, faces turned away):
+- p_tired: "late at night, a tired small-business owner, a woman in her forties in a knitted sweater, sits at a cluttered home-office desk, seen from behind and slightly to the side, her head resting in one hand, her face turned away and hidden in shadow…" Clip: "Slow, steady cinematic push-in. The tired woman at the desk slowly rubs her forehead and lets her head sink a little further into her hand…"
+- p_empty: "dusk inside a completely empty rented shop unit with bare walls, bare floor and empty shelves. A man in his thirties in a plain jacket stands alone in the middle of the room, seen from behind, holding a single cardboard box…" Clip: "Slow, steady cinematic push-in toward the man from behind… slowly turns his head to look across the bare shelves, then lowers his shoulders."
+- p_barber: "early morning, blue hour, a barber in his fifties in a dark apron stands at the glass door of his own small barbershop, seen from behind and slightly to the side, turning a key in the lock…" Clip: "The barber turns the key in the lock of his own shop door, pushes the glass door open and steps toward the warm light inside…"
+
+Eight first-try stills with a laptop and a phone together (studio, yoga, kitchen, pass, consult, club, café) and the first yoga
+sample are not used: with both devices in one picture neither could reach its size while staying inside the frame.
+
+## Make it again
+
+The work folder `W` holds `takes/` (v7's recordings), `assets/` (Inter, the logo), `stills/` (the generated stills, named as
+above), `gen/<clip>/f00001.jpg…` (each clip at 30 fps, 1080x1920), `set/` and a link `v8 -> this folder`.
+
+    python3 -I prep8.py $W/stills $W/set          # cut the green screens, write set/<name>.webp, -glow.png, .json
+    python3 -I takes.py $W                         # takes.json and settings.json (device boxes come from boxes.json)
+    node rend8.mjs $W $W/out 0 4098                # every frame, with the every-frame device check
+    python3 mix7.py $W/snd/master7.wav --stems     # v7's soundtrack, unchanged
+    python3 assemble8.py $W/out $W/snd/master7.wav ../../../hd/Deedmade-MASTER-keynote-TM-1080p-9x16-v8.mp4
+    python3 cuts.py                                # the 20, 30 and 60 second cuts
+    python3 soundcheck.py <mix.wav> <voice stem> <music stem>
+    node probe8.mjs $W $W/pr 33,56.6 [box]         # single frames; "box" draws the device boxes
+
+`boxes.json` is each device's whole box in its still (lid, base, stand), marked by eye on a grid. `rend8.mjs` stops if any
+device comes within 40 px of the frame's edge on any frame, and notes each screen's width on the last frame of its shot.
+
+The generated stills are in `stills/` and the three clips in `clips/` (`ffmpeg -i clips/<name>.mp4 -vf "fps=30,scale=1080:1920:flags=lanczos" -q:v 2 $W/gen/<name>/f%05d.jpg`).
+
+## Checked (17 Dec 2026)
+
+- Every frame (`check.json`): the smallest gap between any device and the frame's edge is 58 px (limit 40). No words over a
+  screen, none off the frame. Smallest label 24 px.
+- Screen width on the last frame of each device shot: laptops 713 to 777 px (smallest: bakery, 713), phones 425 to 494 px
+  (smallest: club_p, 425).
+- Leftover green (`greencheck.py`, every 10th frame, outside the screens): 0 pixels. Prepared stills: 0.
+- The recordings play (`playcheck.json`): 30 to 341 different recording frames per device shot.
+- Sound: v7's soundtrack file unchanged: -15.8 LUFS, peak -1.2 dBFS, voice 17.3 dB over the music, music in pauses and under
+  speech 0.1 dB apart, 0 of 19 sentence starts clipped. Cuts: 19.5 s, 26.1 s, 65.2 s.
+- Credits: 25 stills at 138 and 3 clips at 7,006 = 24,468 ElevenLabs credits.

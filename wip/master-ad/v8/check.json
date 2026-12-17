@@ -1,0 +1,105 @@
+{
+ "from": 0,
+ "to": 4098,
+ "minMargin": 58.1,
+ "minAt": 1737,
+ "marginPerShot": {
+  "5:studio_l": 66,
+  "6:studio_p": 194,
+  "7:home": 58,
+  "8:bakery": 58,
+  "9:yoga": 113,
+  "10:kitchen": 58,
+  "11:pass": 58,
+  "12:consult_l": 66,
+  "13:consult_p": 176,
+  "14:club_l": 63,
+  "15:club_p": 193,
+  "16:cafe": 62,
+  "18:studio_l": 63
+ },
+ "endOfPush": {
+  "5": {
+   "set": "studio_l",
+   "kind": "lap",
+   "screenWidth": 769,
+   "frame": 938
+  },
+  "6": {
+   "set": "studio_p",
+   "kind": "ph",
+   "screenWidth": 447,
+   "frame": 1052
+  },
+  "7": {
+   "set": "home",
+   "kind": "lap",
+   "screenWidth": 762,
+   "frame": 1394
+  },
+  "8": {
+   "set": "bakery",
+   "kind": "lap",
+   "screenWidth": 713,
+   "frame": 1515
+  },
+  "9": {
+   "set": "yoga",
+   "kind": "ph",
+   "screenWidth": 494,
+   "frame": 1619
+  },
+  "10": {
+   "set": "kitchen",
+   "kind": "lap",
+   "screenWidth": 756,
+   "frame": 1724
+  },
+  "11": {
+   "set": "pass",
+   "kind": "lap",
+   "screenWidth": 759,
+   "frame": 1832
+  },
+  "12": {
+   "set": "consult_l",
+   "kind": "lap",
+   "screenWidth": 751,
+   "frame": 1893
+  },
+  "13": {
+   "set": "consult_p",
+   "kind": "ph",
+   "screenWidth": 462,
+   "frame": 1965
+  },
+  "14": {
+   "set": "club_l",
+   "kind": "lap",
+   "screenWidth": 777,
+   "frame": 2120
+  },
+  "15": {
+   "set": "club_p",
+   "kind": "ph",
+   "screenWidth": 425,
+   "frame": 2183
+  },
+  "16": {
+   "set": "cafe",
+   "kind": "lap",
+   "screenWidth": 759,
+   "frame": 2341
+  },
+  "18": {
+   "set": "studio_l",
+   "kind": "lap",
+   "screenWidth": 774,
+   "frame": 2621
+  }
+ },
+ "smallestText": 16.56,
+ "textProblems": [],
+ "nTextProblems": 0,
+ "missing": []
+}

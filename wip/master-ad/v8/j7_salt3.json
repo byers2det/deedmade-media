@@ -1,0 +1,1 @@
+[{"name":"e_auto_desk","view":"desk","who":"owner","rail":["Marketing","Email marketing"],"click":["button:has-text('Automations')"],"wait":5000,"frames":75,"scroll":120}]

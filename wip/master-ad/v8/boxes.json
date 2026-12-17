@@ -1,0 +1,4 @@
+{"_": "Each device's box in its still, marked by eye on a grid, in percent of the still: [left, top, right, bottom]. The whole device (lid, base, stand) is inside it.",
+ "studio_l": [17, 42.9, 83.6, 70.9], "studio_p": [34, 40.8, 65.5, 75], "home": [16.4, 47, 87.6, 75.4], "bakery": [11.8, 48.1, 87.6, 79.1], "yoga": [33.6, 36.3, 66.2, 75.2],
+ "kitchen": [15.4, 44.2, 83.6, 72.8], "pass": [17.4, 50.7, 82.2, 75.7], "consult_l": [11.8, 43.1, 88.6, 75.4], "consult_p": [34.8, 35.5, 65, 70.3], "club_l": [19, 47.3, 81, 73.2],
+ "club_p": [35.8, 40.6, 64.2, 74.3], "cafe": [25.8, 45.4, 91.6, 71.5]}
