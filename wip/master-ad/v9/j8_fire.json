@@ -1,0 +1,3 @@
+[
+ {"name": "f_course_phone", "view": "phone", "h": 827, "who": "member", "path": "/#course", "wait": 4500, "frames": 6, "top": 0, "scroll": 0}
+]

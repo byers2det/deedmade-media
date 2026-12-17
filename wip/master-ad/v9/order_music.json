@@ -1,0 +1,150 @@
+{
+ "id": "NIGHTBUS",
+ "schemaVersion": 1,
+ "answers": {
+  "order.path": "preset",
+  "order.preset": "fitness",
+  "order.addons": [
+   "cf",
+   "payments"
+  ],
+  "order.carePlan": true,
+  "owner.fullName": "Night Bus",
+  "owner.email": "dana@reyesstrength.com",
+  "owner.timezone": "America/Denver",
+  "business.legalName": "Night Bus",
+  "business.entityType": "LLC",
+  "business.country": "US",
+  "business.region": "Colorado",
+  "business.postalAddress": "PO Box 1180, Boulder, CO 80306",
+  "business.supportEmail": "help@reyesstrength.com",
+  "brand.name": "Night Bus",
+  "brand.tagline": "Songs for the late ride home",
+  "brand.social": [
+   {
+    "network": "Instagram",
+    "url": "https://instagram.com/reyesstrength"
+   }
+  ],
+  "domain.has": "yes",
+  "domain.root": "reyesstrength.com",
+  "domain.registrar": "GoDaddy",
+  "site.mode": "build",
+  "site.pages": [
+   {
+    "type": "home",
+    "sections": [
+     {
+      "section": "hero",
+      "variant": "centered"
+     },
+     {
+      "section": "features",
+      "variant": "steps"
+     },
+     {
+      "section": "testimonials",
+      "variant": "cards"
+     },
+     "schedule",
+     "pricing",
+     {
+      "section": "cta",
+      "variant": "card"
+     }
+    ]
+   },
+   {
+    "type": "about"
+   },
+   {
+    "type": "pricing"
+   },
+   {
+    "type": "contact",
+    "title": "Work with me"
+   }
+  ],
+  "site.headline": "Get strong on three workouts a week.",
+  "site.subheadline": "Programs, live classes and a monthly 1:1 check-in with Dana. Train at home or in the gym.",
+  "pricing.plans": [
+   {
+    "name": "Monthly",
+    "price": 49,
+    "interval": "month",
+    "featured": true
+   },
+   {
+    "name": "Yearly",
+    "price": 490,
+    "interval": "year"
+   }
+  ],
+  "pricing.trial": "free",
+  "pricing.trialDays": 7,
+  "pricing.refunds": "14",
+  "course.title": "Foundations",
+  "course.lessons": [
+   {
+    "title": "How the program works"
+   },
+   {
+    "title": "Squat pattern"
+   },
+   {
+    "title": "Hinge pattern"
+   },
+   {
+    "title": "Push and pull"
+   },
+   {
+    "title": "Your first 4-week block"
+   }
+  ],
+  "booking.mode": "free",
+  "booking.included": 1,
+  "live.name": "Live classes",
+  "live.days": [
+   "Tue",
+   "Thu"
+  ],
+  "live.time": "18:30",
+  "legal.ownAccounts": true,
+  "legal.acceptBuildTerms": true,
+  "legal.ownerDecides": true,
+  "features.off": [],
+  "order.kind": "musicians"
+ },
+ "content": {
+  "home/features": {
+   "heading": "How it works",
+   "items": [
+    {
+     "title": "Three workouts a week",
+     "text": "Each one takes about 45 minutes. Do them at home with dumbbells or in any gym."
+    },
+    {
+     "title": "Live classes twice a week",
+     "text": "Train with Dana on Tuesday and Thursday evenings, or catch the replay."
+    },
+    {
+     "title": "A monthly 1:1 check-in",
+     "text": "Fifteen minutes on video to review your lifts and adjust the plan."
+    }
+   ]
+  },
+  "home/testimonials": {
+   "heading": "From the people doing it",
+   "quotes": [
+    {
+     "quote": "[Real member quote goes here. We never write these.]",
+     "name": "[Member name]",
+     "role": "[City]"
+    }
+   ]
+  },
+  "about/about": {
+   "story": "I've coached strength athletes for eleven years, mostly at 6am in a cold gym.\n\nReyes Strength is how I coach the people who can't make that 6am slot: parents, shift workers, anyone who wants to get properly strong without living at the gym.\n\nEvery program is built on three lifts a week, and every member gets a monthly check-in with me."
+  }
+ }
+}

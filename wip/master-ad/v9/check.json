@@ -1,0 +1,137 @@
+[
+ {
+  "from": 0,
+  "to": 2049,
+  "minMargin": 52.1,
+  "minAt": 1737,
+  "marginPerShot": {
+   "0:desk": 133,
+   "5:studio_l": 60,
+   "6:studio_p": 196,
+   "7:home": 52,
+   "8:bakery": 52,
+   "9:yoga": 115,
+   "10:kitchen": 52,
+   "11:pass": 52,
+   "12:consult_l": 60,
+   "13:consult_p": 178,
+   "14:club_l": 83
+  },
+  "endOfPush": {
+   "0": {
+    "set": "desk",
+    "kind": "ph",
+    "screenWidth": 513,
+    "frame": 351
+   },
+   "5": {
+    "set": "studio_l",
+    "kind": "lap",
+    "screenWidth": 776,
+    "frame": 938
+   },
+   "6": {
+    "set": "studio_p",
+    "kind": "ph",
+    "screenWidth": 444,
+    "frame": 1052
+   },
+   "7": {
+    "set": "home",
+    "kind": "lap",
+    "screenWidth": 769,
+    "frame": 1394
+   },
+   "8": {
+    "set": "bakery",
+    "kind": "lap",
+    "screenWidth": 720,
+    "frame": 1515
+   },
+   "9": {
+    "set": "yoga",
+    "kind": "ph",
+    "screenWidth": 491,
+    "frame": 1619
+   },
+   "10": {
+    "set": "kitchen",
+    "kind": "lap",
+    "screenWidth": 762,
+    "frame": 1724
+   },
+   "11": {
+    "set": "pass",
+    "kind": "lap",
+    "screenWidth": 766,
+    "frame": 1832
+   },
+   "12": {
+    "set": "consult_l",
+    "kind": "lap",
+    "screenWidth": 758,
+    "frame": 1893
+   },
+   "13": {
+    "set": "consult_p",
+    "kind": "ph",
+    "screenWidth": 458,
+    "frame": 1965
+   },
+   "14": {
+    "set": "club_l",
+    "kind": "lap",
+    "screenWidth": 741,
+    "frame": 2048
+   }
+  },
+  "smallestText": 19.44,
+  "textProblems": [
+   "desk: A login for this."
+  ],
+  "nTextProblems": 3,
+  "missing": []
+ },
+ {
+  "from": 2049,
+  "to": 4098,
+  "minMargin": 56.7,
+  "minAt": 2341,
+  "marginPerShot": {
+   "14:club_l": 57,
+   "15:club_p": 195,
+   "16:cafe": 57,
+   "18:studio_l": 57
+  },
+  "endOfPush": {
+   "14": {
+    "set": "club_l",
+    "kind": "lap",
+    "screenWidth": 784,
+    "frame": 2120
+   },
+   "15": {
+    "set": "club_p",
+    "kind": "ph",
+    "screenWidth": 422,
+    "frame": 2183
+   },
+   "16": {
+    "set": "cafe",
+    "kind": "lap",
+    "screenWidth": 766,
+    "frame": 2341
+   },
+   "18": {
+    "set": "studio_l",
+    "kind": "lap",
+    "screenWidth": 780,
+    "frame": 2621
+   }
+  },
+  "smallestText": 16.56,
+  "textProblems": [],
+  "nTextProblems": 0,
+  "missing": []
+ }
+]

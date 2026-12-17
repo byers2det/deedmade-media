@@ -1,0 +1,4 @@
+[
+ {"name": "c_invoices_desk", "view": "desk", "h": 892, "who": "owner", "pic": "consult-proposals", "frames": 6, "scroll": 0},
+ {"name": "c_sign_phone", "view": "phone", "h": 786, "who": "member", "pic": "consult-sign", "frames": 6, "top": 330, "scroll": 0}
+]
