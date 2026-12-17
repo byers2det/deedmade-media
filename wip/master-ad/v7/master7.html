@@ -25,7 +25,7 @@ html,body{margin:0;background:#000}
 #ai{position:absolute;left:40px;top:120px;width:1000px;height:1278px;border-radius:36px;overflow:hidden;opacity:0;box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 0 1.5px rgba(255,255,255,.12)}#ai img{width:100%;height:100%;display:block}
 #black{position:absolute;inset:0;background:#000;opacity:0}
 .cta{position:absolute;left:50%;padding:0 70px;height:132px;border-radius:66px;background:linear-gradient(90deg,#FF6A1A,#FF8F3A);display:flex;align-items:center;font:800 54px I;white-space:nowrap;box-shadow:0 24px 80px rgba(255,106,26,.4)}
-.row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1.5px solid rgba(255,255,255,.1)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-bottom:1.5px solid rgba(255,255,255,.1)}
 </style>
 <div id="f"><div class="floor"></div>
 <div id="ai"><img id="aiimg"></div>
@@ -61,7 +61,7 @@ const NAMES_END = K.howmany - .25, IMPL = K.became + 1.35, B0 = K.watch - .2, B1
 const S_TIRED = K.login - .3, S_BILL = K.addup - .25, S_LAND = K.ownnone - .25, S_WHAT = K.whatif - .3;
 const BMAP = BM.map(([k, off, sec]) => [(k === "B0" ? B0 : k === "B1" ? B1 : K[k]) + off, sec]);
 const bsec = (t) => { for (let i = 1; i < BMAP.length; i++) if (t <= BMAP[i][0]) { const [a, x] = BMAP[i - 1], [b, y] = BMAP[i]; return x + (y - x) * clamp((t - a) / (b - a)); } return BMAP[BMAP.length - 1][1]; };
-const STMT = [["Teachable", "Builder plan · courses", "89.00"], ["Circle", "Professional · community", "89.00"], ["ClickFunnels", "Launch · sales pages", "97.00"], ["Mailchimp", "Standard · email", "60.00"], ["Zoom", "Pro · calls", "16.99"], ["Calendly", "Standard · booking", "10.00"]];
+const STMT = [["Kajabi Growth", "Courses, website and email", "249.00"], ["WebinarJam Starter", "Webinars", "49.00"], ["Shopify Basic", "Online shop", "39.00"], ["Zoom Workplace Pro", "Video calls", "16.99"], ["Calendly Standard", "Booking", "10.00"]];
 const CHECK = [["Build it <span class=g>free.</span>", K.buildfree], ["Your real preview<br>in <span class=g>about an hour.</span>", K.preview], ["Test <span class=g>everything.</span>", K.test], ["No credit card until you’ve<br><span class=g>tested and approved</span> it.", K.nocard], ["Flexible ways <span class=g>to pay.</span>", K.flexible]];
 
 /* the wall of the 62 apps, all inside the frame */
@@ -129,19 +129,21 @@ window.renderAt = async (t) => {
     h += T(t, K.login, S_BILL, 1470, 80, "A login for this.") + T(t, K.bill, S_BILL, 1580, 80, 'A bill <span class="g">for that.</span>'); }
   /* 3. the card statement: what renting really costs */
   else if (t < S_LAND) {
-    const a = S_BILL, b = S_LAND, o = E.out(clamp((t - a) / .45)) * clamp((b - t) / .3);
-    let rows = ""; STMT.forEach(([m, w, p], i) => { const s = K.addup + .3 + i * .16, q = E.out(clamp((t - s) / .3));
-      rows += `<div class="row" style="opacity:${q}"><div><div style="font:700 38px I;letter-spacing:-.01em">${m}</div><div style="font:500 27px I;color:#B8C4E4;margin-top:5px">${w} · Recurring</div></div><div style="font:700 40px I;font-variant-numeric:tabular-nums">$${p}</div></div>`; });
+    const a = S_BILL, b = S_LAND, o = E.out(clamp((t - a) / .45)) * clamp((b - t) / .2);
+    let rows = ""; STMT.forEach(([m, w, p], i) => { const s = K.addup + .3 + i * .18, q = E.out(clamp((t - s) / .3));
+      rows += `<div class="row" style="opacity:${q}"><div><div style="font:800 46px I;letter-spacing:-.02em">${m}</div><div style="font:500 30px I;color:#B8C4E4;margin-top:6px">${w} · Recurring</div></div><div style="font:800 52px I;letter-spacing:-.02em;font-variant-numeric:tabular-nums">$${p}</div></div>`; });
     const tot = E.out(clamp((t - K["365"] + .05) / .4));
-    h += KICK(t, a + .1, b, "WHAT RENTING REALLY COSTS", 150);
-    h += `<div style="position:absolute;left:70px;top:230px;width:940px;height:980px;box-sizing:border-box;padding:40px 46px;border-radius:40px;background:linear-gradient(180deg,#131C3A,#0C1329);box-shadow:0 40px 120px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(255,255,255,.14);opacity:${o};transform:translateY(${(1 - E.out(clamp((t - a) / .45))) * 24}px)">
-      <div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font:800 44px I;letter-spacing:-.02em">January 2027</div><div style="font:600 28px I;color:#B8C4E4">Card ending 4417</div></div>
-      <div style="font:700 24px I;letter-spacing:.24em;color:#4DB8FF;margin:14px 0 6px">RECURRING CHARGES</div>${rows}
-      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:26px;opacity:${tot}"><span style="font:700 40px I">Total this month</span><span class="g" style="font:800 78px I;letter-spacing:-.04em;font-variant-numeric:tabular-nums">$361.99</span></div></div>`;
-    ["February 2027", "March 2027", "April 2027"].forEach((m, i) => { const s = K.everymonth - .1 + i * .28, p = E.out(clamp((t - s) / .45));
-      h += `<div style="position:absolute;left:70px;top:${1230 + i * 84 + (1 - p) * 40}px;width:940px;height:74px;box-sizing:border-box;padding:0 46px;border-radius:24px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.12);display:flex;justify-content:space-between;align-items:center;font:600 34px I;color:#DCE4F7;opacity:${p * clamp((b - t) / .3)}"><span>${m} · same six charges</span><span style="font-weight:700;color:#fff;font-variant-numeric:tabular-nums">$361.99</span></div>`; });
-    h += T(t, K.everymonth - .05, b, 1502, 76, "Every month.") + T(t, K.forever - .05, b, 1598, 110, '<span class="g">Forever.</span>');
-    h += T(t, a + .3, b, 1762, 26, '<span style="color:#B8C4E4;letter-spacing:0">Approximate monthly list prices, checked Oct 2026.<br>Check each provider for current pricing.</span>', { w: 500, lh: 1.4 });
+    h += KICK(t, a + .1, b, "WHAT RENTING REALLY COSTS", 96);
+    h += `<div style="position:absolute;left:40px;top:160px;width:1000px;height:1010px;box-sizing:border-box;padding:40px 48px;border-radius:44px;background:linear-gradient(180deg,#131C3A,#0C1329);box-shadow:0 40px 120px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(255,255,255,.14);opacity:${o};transform:translateY(${(1 - E.out(clamp((t - a) / .45))) * 24}px)">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font:800 50px I;letter-spacing:-.02em">January 2027</div><div style="font:600 30px I;color:#B8C4E4">Card ending 4417</div></div>
+      <div style="font:700 26px I;letter-spacing:.24em;color:#4DB8FF;margin:14px 0 8px">RECURRING CHARGES</div>${rows}
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:30px;opacity:${tot}"><span style="font:700 42px I">Total this month</span><span class="g" style="font:800 124px/1 I;letter-spacing:-.05em;font-variant-numeric:tabular-nums">$363.99</span></div></div>`;
+    ["February 2027", "March 2027", "April 2027"].forEach((m, i) => { const s = K.everymonth - .1 + i * .22, p = E.out(clamp((t - s) / .45));
+      h += `<div style="position:absolute;left:40px;top:${1190 + i * 84 + (1 - p) * 40}px;width:1000px;height:74px;box-sizing:border-box;padding:0 48px;border-radius:24px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.12);display:flex;justify-content:space-between;align-items:center;font:600 36px I;color:#DCE4F7;opacity:${p * clamp((b - t) / .3)}"><span>${m} · same five charges</span><span style="font-weight:800;color:#fff;font-variant-numeric:tabular-nums">$363.99</span></div>`; });
+    h += T(t, K.forever - .55, b, 1468, 66, 'That’s <span class="g" style="font-variant-numeric:tabular-nums">$4,367.88</span> a year.');
+    if (t >= K.everymonth - .05) { const p = E.out(clamp((t - K.everymonth + .05) / .35)), f = E.out(clamp((t - K.forever + .05) / .35));
+      h += `<div class="t" style="top:1582px;font-size:90px;opacity:${clamp((b - t) / .25)}"><span style="display:inline-block;opacity:${p}">Every month.</span> <span class="g" style="display:inline-block;opacity:${f}">Forever.</span></div>`; }
+    h += T(t, a + .3, b, 1756, 24, '<span style="color:#B8C4E4;letter-spacing:0">Monthly list prices from each company’s own pricing page, checked 17 Dec 2026.<br>Check each provider for current pricing.</span>', { w: 500, lh: 1.4 });
   }
   /* 4. the landlord */
   else if (t < S_WHAT) { ai = ["landlord", t - S_LAND, 100, S_LAND, S_WHAT]; labTxt = AI;

@@ -17,8 +17,10 @@ Everything else is new.
 - **Every screen recording was filmed again** in the shape of the device it plays in (laptop 1440x828, phone 390x759),
   on a weekday morning, Chicago time, in US dollars (`film7.mjs`, `film-site.mjs`, `builder-film.mjs`, the `j7_*.json` jobs).
   A new recording fades in over the one before it.
-- **The receipt is now a card statement**: one believable stack (Teachable, Circle, ClickFunnels, Mailchimp, Zoom,
-  Calendly = $361.99 a month), then February, March, April, "Every month. Forever."
+- **The receipt is now a card statement**, as large as the frame allows: five charges with the plan named on each
+  (Kajabi Growth $249.00, WebinarJam Starter $49.00, Shopify Basic $39.00, Zoom Workplace Pro $16.99, Calendly Standard
+  $10.00 = $363.99 a month; nothing Kajabi Growth already includes is listed twice), then February, March, April,
+  "That's $4,367.88 a year." and "Every month. Forever." Prices are from each company's own pricing page, checked 17 Dec 2026.
 - **Sound** (`mix7.py`): James at one fixed gain; ONE score (`score.mp3`, instrumental) as a low bed for the whole film,
   let up a little in the opening, at the reveal and on the end card. No singing, no jingle, no sound effects.
 
@@ -49,7 +51,7 @@ part) live in the work folder only.
 
 ## Checks on the finished film
 - Smallest distance from a device to the frame edge, over all 4,098 frames: laptop 44 px, phone 48 px, picture cards 40 px.
-- No text over a device screen, none off the frame. Smallest text 24 px (kickers and the labels); the phone's own
+- No text over a device screen, none off the frame. Smallest text 24 px (the labels and legal lines); the phone's own
   status bar ("9:41") is part of the device.
 - Sound: voice one fixed gain (sentences -18.1 to -16.0 dB, James's own delivery); music in pauses vs under speech 0.1 dB
   apart; voice 17 dB over the music; 0 of 19 sentence starts clipped; -15.8 LUFS, peak -1.2 dBFS; the score's last notes
