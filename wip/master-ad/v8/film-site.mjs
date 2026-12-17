@@ -18,8 +18,9 @@ for (const arg of process.argv.slice(2)) { const [name, slug] = arg.split("=");
     const p = await c.newPage(); await p.goto(srv.url + "/", { waitUntil: "load" }); await p.waitForTimeout(3500);
     await p.addStyleTag({ content: ".preview-bar{display:none!important}" });
     const dir = `${OUT}/${name}`; rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
-    const N = 75, max = await p.evaluate(() => document.scrollingElement.scrollHeight - innerHeight), dist = Math.min(520, max);
+    const N = +(process.env.SITE_FRAMES || 75), max = await p.evaluate(() => document.scrollingElement.scrollHeight - innerHeight), dist = Math.min(+(process.env.SITE_SCROLL ?? 520), max);   // v8: SITE_SCROLL=0, each site held at its very top
     for (let i = 0; i < N; i++) { const t = Math.max(0, Math.min(1, (i - N * .2) / (N * .7))); await p.evaluate((y) => window.scrollTo(0, y), Math.round(ease(t) * dist)); await p.screenshot({ path: `${dir}/f${String(i).padStart(5, "0")}.jpg`, type: "jpeg", quality: 90 }); }
+    writeFileSync(`${dir}/meta.json`, JSON.stringify({ name, view: "desk", frames: N, scrollY: dist ? null : Array(N).fill(0), start: { y: 0 }, end: { y: dist } }));
     console.log("filmed", name, slug, N, "::", (await p.evaluate(() => document.body.innerText.replace(/\s+/g, " "))).slice(0, 90));
     await c.close(); await srv.close(); rmSync(tmp, { recursive: true, force: true });
   } catch (e) { console.log("  ✗", name, String(e.message).split("\n")[0].slice(0, 200)); }

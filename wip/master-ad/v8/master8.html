@@ -51,7 +51,7 @@ const KICK = (t, a, b, txt, top = 150) => T(t, a, b, top, 28, `<span class="k">$
 const SUB = (t, a, b, top, html, size = 42) => T(t, a, b, top, size, `<span class="s">${html}</span>`, { w: 600, lh: 1.25, cls: "wrap", css: "left:70px;right:70px;" });
 const INSTEAD = (t, a, b, names, top = 512) => T(t, a, b, top, 33, `<span class="io"><b>INSTEAD OF</b><s>${names.join(" · ")}</s></span>`, { w: 600 });   // one quiet struck-through line
 const frameOf = (x, a, b, n) => Math.round(clamp((x - a) / (b - a)) * (n - 1));
-const CAP = { e_home_phone: .5 }; // a short page: stop before its footer comes up
+const CAP = {};
 const N = (take) => Math.max(1, Math.round(TK[take].n * (CAP[take] || 1)));
 
 const HOOK = [["Kajabi", K.kajabi], ["Skool", K.skool], ["Zoom", K.zoom], ["Calendly", K.calendly], ["Mailchimp", K.mailchimp], ["Squarespace", K.squarespace], ["Shopify", K.shopify], ["SportsEngine", K.sportsengine]];
@@ -112,7 +112,7 @@ const SHOTS = [
   { a: S_BILL, b: S_LAND, set: "t2", cam: [[60, 0, 1010], [20, 60, 1040]] },
   { a: S_LAND, b: S_WHAT, set: "p_empty", x: 1, clip: [.5, 1], cam: [[0, 0, 1080], [22, 20, 1036]] },
   { a: S_WHAT, b: IMPL, set: "t1", cam: [[0, 0, 1080], [50, 110, 980]] },
-  { a: IMPL, b: s_phone, set: "studio_l", x: 1, takes: [["e_portal_desk", IMPL, 0, (t) => Math.min(N("e_portal_desk") - 1, Math.max(0, Math.round((t - IMPL - .5) * 9)))]], push: 1.2 },
+  { a: IMPL, b: s_phone, set: "studio_l", x: 1, takes: [["e_portal_desk", IMPL + .2, s_phone - .3]], push: 1.2 },
   { a: s_phone, b: B0, set: "studio_p", takes: [["e_home_phone", s_phone, B0]], push: 1.13 },
   { a: B0, b: B1, set: "home", takes: [["b_build", B0, 0, (t) => Math.min(N("b_build") - 1, Math.round(bsec(t) * 30))]], push: 1.22 },
   { a: B1, b: s_app, set: "bakery", x: 1, takes: sites.map(([n, a]) => [n, a, 0, (t) => Math.min(N(n) - 1, Math.round((t - a) * 24))]), push: 1.12 },
@@ -125,7 +125,7 @@ const SHOTS = [
   { a: s_fam, b: s_mail, set: "club_p", takes: [["k_home_phone", s_fam, s_mail]], push: 1.1 },
   { a: s_mail, b: s_zero, set: "cafe", x: 1, takes: [["e_auto_desk", s_mail, s_bring], ["p_imp", s_bring, s_zero]], push: 1.14 },
   { a: s_zero, b: s_portal, set: "t3", cam: [[0, 0, 1080], [60, 150, 960]] },
-  { a: s_portal, b: s_all, set: "studio_l", x: 1, takes: [["e_portal_desk", s_portal, m_type], ["p_ask", m_type, s_all - .3]], push: 1.1 },
+  { a: s_portal, b: s_all, set: "studio_l", x: 1, takes: [["p_ask", s_portal, 0, (t) => t < m_type ? 0 : Math.min(N("p_ask") - 1, 11 + Math.round((t - m_type) / (s_all - .3 - m_type) * (N("p_ask") - 12)))]], push: 1.1 },
   { a: s_all, b: s_know, set: "t4", cam: [[40, 60, 1000], [0, 0, 1080]] },
   { a: s_know, b: s_price, set: "t3", x: 1, cam: [[70, 180, 940], [0, 20, 1080]] },
   { a: s_price, b: s_barber, set: "t2", x: 1, cam: [[10, 40, 1050], [70, 0, 1000]] },

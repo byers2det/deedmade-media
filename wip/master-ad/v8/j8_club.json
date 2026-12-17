@@ -1,5 +1,5 @@
 [
- {"name": "k_home_phone", "view": "phone", "h": 816, "who": "member", "path": "/", "wait": 5000, "frames": 60, "scroll": 480},
- {"name": "k_roster_desk", "view": "desk", "h": 892, "who": "owner", "pic": "reg-roster", "frames": 75, "scroll": 280},
- {"name": "k_season_desk", "view": "desk", "h": 892, "who": "owner", "pic": "reg-season", "frames": 75, "scroll": 320}
+ {"name": "k_home_phone", "view": "phone", "h": 816, "who": "member", "path": "/", "wait": 5000, "frames": 6, "scroll": 0, "click": ["button:has-text('Read') + *", "button:has-text('Read') + *", "button:has-text('Read') + *"]},
+ {"name": "k_roster_desk", "view": "desk", "h": 892, "who": "owner", "pic": "reg-roster", "frames": 6, "scroll": 0},
+ {"name": "k_season_desk", "view": "desk", "h": 892, "who": "owner", "pic": "reg-season", "frames": 6, "scroll": 0}
 ]

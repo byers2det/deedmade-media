@@ -49,7 +49,7 @@ sung words.
 | 70.7–72.8 | club_p, phone in hand | the family's phone (k_home_phone) |
 | 72.8–78.1 | cafe, laptop | email automations (e_auto_desk), bring every member (p_imp) |
 | 78.1–83.9 | t3, night window | 0% of your sales |
-| 83.9–87.4 | studio_l, laptop | the Owner's Portal, "just type" (e_portal_desk, p_ask) |
+| 83.9–87.4 | studio_l, laptop | the Owner's Portal, "just type" (p_ask) |
 | 87.4–89.3 | t4, studio corner | Everything. Included. |
 | 89.3–98.8 | t3 | We know… entrepre·owner |
 | 98.8–106.2 | t2 | the price bars |
@@ -139,7 +139,7 @@ job's `"h"`; `j8_*.json`; `SITE_H`; `BUILD_H`):
     MODULES=shop,events node film8.mjs order_music.json j8_music.json
     MODULES=invoices,esign,forms node film8.mjs order_consult.json j8_consult.json
     CLUB_SHAPE=1 node film8.mjs club.json j8_club.json
-    SITE_H=892 node film-site.mjs w_goldleaf=goldleaf-bench w_salt=salt-and-ember-supper-club w_ridge=ridgeline-roast-club w_field=field-and-frame
+    SITE_H=892 SITE_SCROLL=0 SITE_FRAMES=6 node film-site.mjs w_goldleaf=goldleaf-bench w_salt=salt-and-ember-supper-club w_ridge=ridgeline-roast-club w_field=field-and-frame
     BUILD_H=892 node builder-film.mjs      # then: ffmpeg -i $REC/<file>.webm -vf fps=30 -q:v 2 -start_number 0 $W/takes/b_build/f%05d.jpg
     node playcheck.mjs $W $W/play.json     # the fit of every device shot, that the recordings play, the screen boxes
     node compare.mjs $W $W/cmp; python3 -I compare.py $W/cmp $W     # each device shot beside its raw recording frame
@@ -164,18 +164,42 @@ device comes within 40 px of the frame's edge on any frame, and notes each scree
 The generated stills are in `stills/` and the three clips in `clips/` (`ffmpeg -i clips/<name>.mp4 -vf "fps=30,scale=1080:1920:flags=lanczos" -q:v 2 $W/gen/<name>/f%05d.jpg`).
 
 
-## Checked (17 Dec 2026, after the fix)
+## The second fix of 17 Dec: nothing sliced by a screen's top edge
 
-- The fit (`playcheck.json`, every device shot): the recording's four corners land on the screen's four corners, worst 0 px off
-  (measured in the page; the corners themselves sit 0.8 px past the green's edge). The recording's shape against the screen's:
-  worst 1.1% (bakery), limit 2%. Every recording in a shot is the same size as its screen.
-- Looked at: every device shot at the start, middle and end of its push, full size, beside the raw recording frame
-  (`compare.mjs`, `compare.py`): rails, headers, logos, right-hand columns and tab bars are whole in all 39.
+The sides were right, but pages caught mid-scroll still read as cut off: a pill row, a pink banner, a table with no header
+sliced by the screen's top edge. Now every recording starts and ends at rest (`film8.mjs`): at the page's very top, or at a
+place found by testing the page's own element boxes, where nothing crosses the top edge (or the bottom of a header that stays
+put) and the first card, picture, control or line of text starts at least 12 px below it, with the bottom edge between lines
+too where one exists nearby. Shots under 4 seconds do not scroll at all.
+
+| shot | before | now |
+|---|---|---|
+| studio_l, reveal (4.7 s) | the Owner's Portal scrolling from the first frame to the cut | rests at the page top, one slow scroll, rests with "Your launch path" whole and 12 px clear above it (scroll 457) |
+| studio_p | members app scrolling | at the page top, still |
+| home, the builder | the film's cursor ring sat half in the screen's top-left corner for the first half second | starts once the ring has left the corner; the top bar and wordmark are whole (20 px of bar above the wordmark in the recording); the page itself never scrolls |
+| bakery, four websites | each caught mid-scroll | each at its very top, still |
+| yoga | course and community mid-scroll | both at the page top, still |
+| kitchen | already at the top | the same (the call is a moving picture) |
+| pass | tickets scrolled 70 px | shop and tickets at the page top, still |
+| consult_l | invoices scrolling | at the page top, still |
+| consult_p | the agreement scrolling | still, resting where the "Sign" card starts in clear space under the page's own header, the signature in view (scroll 414) |
+| club_l | roster and season mid-scroll, the table with no header | both at the page top, header rows in view, still |
+| club_p | scrolling, an announcement over the header | the three announcements closed first; at the page top, still |
+| cafe | automations and import mid-scroll, the pink banner sliced | both at the page top, still |
+| studio_l, "just type" | the Owner's Portal scrolled, greeting gone | at the page top throughout; the typing is the only movement (p_ask for the whole shot; e_portal_desk is no longer used here) |
+
+`topcheck.py` reads, for every device shot, the recording frame showing at its start, at each rest and at its end, and fails
+any that is neither at the page top nor resting with a clear top edge (the filming's element-box test and, in the picture, the
+top 10 rows flat). It found the builder's cursor ring; nothing fails now.
+
+## Checked (17 Dec 2026, after both fixes)
+
+- Top edge (`topcheck.json`): 181 rest frames checked, 178 at the page top, 3 resting lower with a clear top edge, 0 failed.
+- The fit (`playcheck.json`): corners worst 0 px off; shape worst 1.1% (bakery), limit 2%.
+- Looked at: every device shot at the start, middle and end of its push, full size, beside the raw recording frame.
 - Every frame (`check.json`): the smallest gap between any device and the frame's edge is 58 px (limit 40). No words over a
   screen, none off the frame.
-- Screen width on the last frame of each device shot: laptops 711 to 774 px (smallest: bakery, 711), phones 422 to 491 px
-  (smallest: club_p, 422).
-- Leftover green (`greencheck.py`, every 10th frame, outside the screens): 0 pixels.
-- The recordings play: 30 to 340 different recording frames per device shot.
+- Screen width on the last frame of each device shot: laptops 711 to 774 px (bakery 711), phones 422 to 491 px (club_p 422).
+- Leftover green (`greencheck.py`): 0 pixels.
 - Sound: v7's soundtrack file unchanged: -15.8 LUFS, peak -1.2 dBFS. Cuts: 19.5 s, 26.1 s, 65.2 s.
-- Credits: 25 stills at 138 and 3 clips at 7,006 = 24,468 ElevenLabs credits (none for the fix).
+- Credits: 24,468 ElevenLabs credits in all (none for either fix).
