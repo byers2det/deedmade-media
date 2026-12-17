@@ -1,0 +1,7 @@
+[{"name":"p_ask","view":"desk","who":"owner","path":"/admin.html","wait":6000,"frames":96,"scroll":0,"type":["#fhAsk input, .fh-ask input, input[placeholder*='want to do']","Send an email"]},
+ {"name":"e_mail_desk","view":"desk","who":"owner","rail":["Marketing","Email marketing"],"wait":5000,"frames":75,"scroll":160},
+ {"name":"e_auto_desk","view":"desk","who":"owner","rail":["Marketing","Email marketing"],"click":["text=Automations"],"wait":5000,"frames":75,"scroll":200},
+ {"name":"e_home_desk","view":"desk","who":"member","path":"/","wait":5000,"frames":60,"scroll":0},
+ {"name":"e_library_desk","view":"desk","who":"member","path":"/#library","wait":4500,"frames":60,"scroll":200},
+ {"name":"e_library_phone","view":"phone","who":"member","path":"/#library","wait":4500,"frames":60,"scroll":250},
+ {"name":"e_home_phone","view":"phone","who":"member","path":"/","wait":5000,"frames":60,"scroll":140}]

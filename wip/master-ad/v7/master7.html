@@ -1,0 +1,245 @@
+<!doctype html><meta charset="utf-8"><title>Deedmade master ad v7</title>
+<style>
+@font-face{font-family:I;font-weight:500;src:url(/assets/inter-latin-500-normal.woff2)}@font-face{font-family:I;font-weight:600;src:url(/assets/inter-latin-600-normal.woff2)}@font-face{font-family:I;font-weight:700;src:url(/assets/inter-latin-700-normal.woff2)}@font-face{font-family:I;font-weight:800;src:url(/assets/inter-latin-800-normal.woff2)}
+html,body{margin:0;background:#000}
+#f{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:I;color:#fff;background:radial-gradient(900px 700px at 50% 46%,rgba(31,79,255,.34),transparent 70%),radial-gradient(700px 420px at 78% 80%,rgba(255,106,26,.13),transparent 70%),linear-gradient(180deg,#0A1022 0%,#060A16 55%,#03050C 100%)}
+.floor{position:absolute;left:0;right:0;top:1180px;height:740px;background:linear-gradient(180deg,rgba(255,255,255,.035),transparent 40%)}
+#dom{position:absolute;inset:0}
+.t{position:absolute;left:50px;right:50px;text-align:center;font-weight:800;line-height:1.06;letter-spacing:-.035em;color:#fff;white-space:nowrap}
+.t.wrap{white-space:normal}
+.g{background:linear-gradient(90deg,#FF6A1A,#FFA24A);-webkit-background-clip:text;background-clip:text;color:transparent}
+.s{color:#DCE4F7;letter-spacing:-.01em}
+.k{letter-spacing:.3em;color:#4DB8FF}
+.dev{position:absolute;opacity:0}.dev img.d{position:absolute;left:0;top:0;display:block}
+.dev .back{position:absolute;background:#020306}
+.dev .scr{position:absolute;overflow:hidden;background:#05070d}
+.dev .scr img{position:absolute;left:0;width:100%;display:block}
+#lap{left:44px;top:640px;width:992px;height:657px}#lap .scr{left:108px;top:30px;width:776px;height:446px}#lap .scr img{top:0;height:446px}
+#ph{left:676px;top:1130px;width:356px;height:673px}#ph .scr{left:25px;top:21px;width:306px;height:631px;border-radius:40px}#ph .scr img{top:36px;height:595px}
+#pbar{position:absolute;left:0;right:0;top:0;height:36px;font:600 12px I;display:flex;justify-content:space-between;align-items:flex-end;padding:0 30px 4px;box-sizing:border-box}
+.sh{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.75),transparent);filter:blur(6px);opacity:0}
+.io{position:absolute;left:70px;top:1400px;width:590px}.io .tt{font:700 24px I;letter-spacing:.3em;color:#B8C4E4;margin-bottom:22px}
+.chip{display:inline-block;margin:0 12px 14px 0;padding:14px 24px;border-radius:40px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.16);font:600 34px I;color:#DCE4F7;white-space:nowrap}
+.io .chip{text-decoration:line-through;text-decoration-color:#FF6A1A;text-decoration-thickness:3px}
+#lab{position:absolute;left:0;right:0;top:1856px;text-align:center;font:600 24px I;color:#B8C4E4}#lab i{display:inline-block;width:10px;height:10px;border-radius:5px;background:#FF6A1A;margin-right:10px;vertical-align:2px}
+#ai{position:absolute;left:40px;top:120px;width:1000px;height:1278px;border-radius:36px;overflow:hidden;opacity:0;box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 0 1.5px rgba(255,255,255,.12)}#ai img{width:100%;height:100%;display:block}
+#black{position:absolute;inset:0;background:#000;opacity:0}
+.cta{position:absolute;left:50%;padding:0 70px;height:132px;border-radius:66px;background:linear-gradient(90deg,#FF6A1A,#FF8F3A);display:flex;align-items:center;font:800 54px I;white-space:nowrap;box-shadow:0 24px 80px rgba(255,106,26,.4)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1.5px solid rgba(255,255,255,.1)}
+</style>
+<div id="f"><div class="floor"></div>
+<div id="ai"><img id="aiimg"></div>
+<div class="sh" id="shl" style="left:60px;top:1195px;width:960px;height:90px"></div>
+<div class="dev" id="lap"><div class="back" style="left:95px;top:8px;width:803px;height:493px;border-radius:14px"></div><div class="back" style="left:128px;top:503px;width:740px;height:30px;background:#0b0c10"></div><div class="scr"><img id="lapprev"><img id="lapimg"></div><img class="d" src="/assets/lap2-dev.png"></div>
+<div class="sh" id="shp" style="left:640px;top:1790px;width:400px;height:50px"></div>
+<div class="dev" id="ph"><div class="back" style="left:21px;top:17px;width:314px;height:639px;border-radius:44px"></div><div class="scr" id="phscr"><div id="pbar"><span>9:41</span><span>5G ▮▮▮</span></div><img id="phprev"><img id="phimg"></div><img class="d" src="/assets/ph1-dev.png"></div>
+<div id="dom"></div><div id="lab"></div><div id="black"></div></div>
+<script type="module">
+const J = async (u) => (await fetch(u)).json();
+const [PLAN, DATA, TK, BM] = await Promise.all([J("/v7/plan.json"), J("/v7/data.json"), J("/takes.json"), J("/v7/bmap.json")]);
+const K = PLAN.K, DUR = 136.6; window.DUR = DUR;
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, p) => a + (b - a) * p;
+const E = { out: (p) => 1 - Math.pow(1 - p, 3), io: (p) => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2 };
+const pad = (n) => String(n).padStart(5, "0");
+const $ = (id) => document.getElementById(id);
+const dom = $("dom"), lab = $("lab"), lapEl = $("lap"), phEl = $("ph"), aiEl = $("ai");
+const REAL = "<i></i>Real screen recording · not an AI rendering", AI = "<i></i>AI-generated scene";
+async function setImg(el, src) { if (el.dataset.src !== src) { el.dataset.src = src; el.src = src; try { await el.decode(); } catch (e) { window.MISS = (window.MISS || []).concat(src); } } }
+const T = (t, a, b, top, size, html, o = {}) => { if (t < a || t >= b) return ""; const p = E.out(clamp((t - a) / .35)), q = clamp((b - t) / .25);
+  return `<div class="t ${o.cls || ""}" style="top:${top}px;font-size:${size}px;font-weight:${o.w || 800};line-height:${o.lh || 1.06};opacity:${(p * q).toFixed(3)};transform:translateY(${((1 - p) * 14).toFixed(1)}px);${o.css || ""}">${html}</div>`; };
+const KICK = (t, a, b, txt, top = 170) => T(t, a, b, top, 30, `<span class="k">${txt}</span>`, { w: 700 });
+const SUB = (t, a, b, top, html, size = 42) => T(t, a, b, top, size, `<span class="s">${html}</span>`, { w: 600, lh: 1.25, cls: "wrap", css: "left:80px;right:80px;" });
+const INSTEAD = (t, a, b, names, o = {}) => { if (t < a || t >= b) return ""; const q = clamp((b - t) / .25);
+  return `<div class="io" style="opacity:${q};${o.css || ""}"><div class="tt" style="opacity:${clamp((t - a) / .3)}">INSTEAD OF</div>` + names.map((n, i) => { const p = E.out(clamp((t - a - .12 * i) / .35)); return `<span class="chip" style="opacity:${p.toFixed(3)}">${n}</span>`; }).join("") + `</div>`; };
+const LEFT = (t, a, b, html, size = 50) => { if (t < a || t >= b) return ""; const p = E.out(clamp((t - a) / .35)), q = clamp((b - t) / .25); return `<div style="position:absolute;left:70px;top:1420px;width:590px;font:700 ${size}px/1.25 I;letter-spacing:-.02em;opacity:${p * q}">${html}</div>`; };
+const frameOf = (x, a, b, n) => Math.round(clamp((x - a) / (b - a)) * (n - 1));
+const CAP = { e_home_phone: .5 }; // a short page: stop before its footer comes up
+const N = (take) => Math.max(1, Math.round(TK[take].n * (CAP[take] || 1)));
+
+const HOOK = [["Kajabi", K.kajabi], ["Skool", K.skool], ["Zoom", K.zoom], ["Calendly", K.calendly], ["Mailchimp", K.mailchimp], ["Squarespace", K.squarespace], ["Shopify", K.shopify], ["SportsEngine", K.sportsengine]];
+const NAMES_END = K.howmany - .25, IMPL = K.became + 1.35, B0 = K.watch - .2, B1 = K.already - .2;
+const S_TIRED = K.login - .3, S_BILL = K.addup - .25, S_LAND = K.ownnone - .25, S_WHAT = K.whatif - .3;
+const BMAP = BM.map(([k, off, sec]) => [(k === "B0" ? B0 : k === "B1" ? B1 : K[k]) + off, sec]);
+const bsec = (t) => { for (let i = 1; i < BMAP.length; i++) if (t <= BMAP[i][0]) { const [a, x] = BMAP[i - 1], [b, y] = BMAP[i]; return x + (y - x) * clamp((t - a) / (b - a)); } return BMAP[BMAP.length - 1][1]; };
+const STMT = [["Teachable", "Builder plan · courses", "89.00"], ["Circle", "Professional · community", "89.00"], ["ClickFunnels", "Launch · sales pages", "97.00"], ["Mailchimp", "Standard · email", "60.00"], ["Zoom", "Pro · calls", "16.99"], ["Calendly", "Standard · booking", "10.00"]];
+const CHECK = [["Build it <span class=g>free.</span>", K.buildfree], ["Your real preview<br>in <span class=g>about an hour.</span>", K.preview], ["Test <span class=g>everything.</span>", K.test], ["No credit card until you’ve<br><span class=g>tested and approved</span> it.", K.nocard], ["Flexible ways <span class=g>to pay.</span>", K.flexible]];
+
+/* the wall of the 62 apps, all inside the frame */
+function wall(t, shown, o = {}) {
+  const spoken = HOOK.filter((x) => t >= x[1] - .05).map((x) => x[0]), cur = o.cur;
+  return `<div style="position:absolute;left:50px;right:50px;top:${o.top || 600}px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px 10px;opacity:${o.op ?? 1};transform:scale(${o.sc ?? 1});transform-origin:50% ${o.oy || 440}px">` +
+    DATA.rivals.map((n, i) => { const on = i < shown || spoken.includes(n), hot = n === cur;
+      return `<span class="chip" style="margin:0;padding:11px 19px;font-size:29px;opacity:${on ? 1 : 0};${hot ? "background:linear-gradient(90deg,#FF6A1A,#FF8F3A);color:#fff;box-shadow:none" : ""}">${n}</span>`; }).join("") + `</div>`;
+}
+/* which recording plays in which device: [take, frame, the second it came on] */
+function screens(t) {
+  const two = (a, b, d, p, o = {}) => ({ lap: d && [d, (o.df || ((x) => frameOf(x, a, b, N(d))))(t), o.da ?? a], ph: p && [p, (o.pf || ((x) => frameOf(x, a, b, N(p))))(t), o.pa ?? a] });
+  if (t < IMPL) return {};
+  if (t < B0) return { lap: ["e_portal_desk", Math.min(N("e_portal_desk") - 1, Math.max(0, Math.round((t - IMPL - .5) * 9))), IMPL], ph: ["e_home_phone", Math.min(N("e_home_phone") - 1, Math.max(0, Math.round((t - IMPL - .8) * 9))), IMPL] };
+  if (t < B1) return { lap: ["b_build", Math.min(N("b_build") - 1, Math.round(bsec(t) * 30)), B0] };
+  if (t < K.ownapp - .2) { const sw = K.exactly - .7, sites = [["w_goldleaf", B1], ["w_salt", B1 + 1.0], ["w_ridge", B1 + 1.9], ["w_field", sw]]; let k = 0; for (let i = 0; i < 4; i++) if (t >= sites[i][1]) k = i;
+    return { lap: [sites[k][0], Math.min(N(sites[k][0]) - 1, Math.round((t - sites[k][1]) * 24)), sites[k][1]] }; }
+  if (t < K.sell - .2) { const s0 = K.ownapp - .2, s1 = K.community - .2, s2 = K.live - .2, s3 = K.sell - .2, m = K.calls - .1;
+    if (t < s1) return two(s0, s1, "f_course_desk", "f_course_phone");
+    if (t < s2) return two(s1, s2, "e_community_desk", "e_community_phone");
+    return two(s2, s3, t < m ? "e_live_desk" : "e_calls_desk", "e_live_phone", { df: (x) => x < m ? frameOf(x, s2, m, 45) : frameOf(x, m, s3, 45), da: t < m ? s2 : m }); }
+  if (t < K.coaching - .2) { const s0 = K.sell - .2, s1 = K.proposals - .2, s2 = K.coaching - .2, m0 = K.products + .9, m1 = K.contracts - .1;
+    if (t < s1) return t < m0 ? two(s0, m0, "s_shop_desk", "s_shop_phone") : two(m0, s1, "s_tickets_desk", "s_events_phone");
+    return t < m1 ? two(s1, m1, "c_invoices_desk", "c_proposal_phone") : two(m1, s2, "c_agree_desk", "c_sign_phone"); }
+  if (t < K.email - .2) { const a = K.coaching - .2, b = K.email - .2, m1 = K.registration + 1.5, m2 = K.family - .2;
+    return t < m1 ? two(a, m1, "k_roster_desk", "k_family_phone") : t < m2 ? two(m1, m2, "k_season_desk", "k_league_phone") : two(m2, b, "k_portal_desk", "k_home_phone"); }
+  if (t < K.sale - .2) { const a = K.email - .2, m = K.bring - .25, b = K.sale - .2; return t < m ? two(a, m, "e_auto_desk", "e_home_phone") : two(m, b, "p_imp", "e_portal_phone"); }
+  if (t >= K.runall - .2 && t < K.everything - .3) { const a = K.runall - .2, m = K.justtype - .2, b = K.everything - .3;
+    return t < m ? two(a, b, "e_portal_desk", "e_portal_phone", { df: (x) => frameOf(x, a, m, N("e_portal_desk")) }) : two(a, b, "p_ask", "e_portal_phone", { df: (x) => frameOf(x, m, b - .3, N("p_ask")), da: m }); }
+  return {};
+}
+const LAPV = [[IMPL, K.sale - .2], [K.runall - .2, K.everything - .3]], PHV = [[IMPL + .3, B0], [K.ownapp - .2, K.sale - .2], [K.runall - .2, K.everything - .3]];
+const vis = (t, iv) => { for (const [a, b] of iv) if (t >= a && t < b) return [E.out(clamp((t - a) / .6)), clamp((b - t) / .3)]; return [0, 0]; };
+
+window.renderAt = async (t) => {
+  let h = "", labTxt = "", ai = null; const boxes = [];
+  /* devices */
+  const sc = screens(t);
+  for (const [el, sh, img, old, iv, key, box] of [[lapEl, $("shl"), $("lapimg"), $("lapprev"), LAPV, "lap", [44, 640, 992, 657]], [phEl, $("shp"), $("phimg"), $("phprev"), PHV, "ph", [676, 1130, 356, 673]]]) {
+    const [p, q] = vis(t, iv), on = p * q > 0 && sc[key];
+    if (!on) { el.style.opacity = 0; sh.style.opacity = 0; continue; }
+    const dy = (1 - p) * 26; el.style.opacity = (Math.min(1, p * 1.4) * q).toFixed(3); el.style.transform = `translateY(${dy.toFixed(1)}px)`; sh.style.opacity = (p * q).toFixed(3);
+    const [take, fr, since] = sc[key]; await setImg(img, `/takes/${take}/f${pad(fr)}.jpg`); const mixing = since !== IMPL && t - since < .35, was = mixing && screens(since - .02)[key]; // a new recording fades in over the one before it
+    if (was) { await setImg(old, `/takes/${was[0]}/f${pad(was[1])}.jpg`); old.style.opacity = 1; } else old.style.opacity = 0;
+    img.style.opacity = mixing ? clamp((t - since) / .35).toFixed(3) : 1;
+    if (key === "ph") { const c = TK[take].top || [10, 12, 18], lum = c[0] * .3 + c[1] * .59 + c[2] * .11; $("phscr").style.background = `rgb(${c})`; $("pbar").style.color = lum > 140 ? "#111" : "#fff"; }
+    boxes.push({ name: key, x: box[0], y: box[1] + dy, w: box[2], h: box[3], screen: key === "lap" ? [box[0] + 108, box[1] + dy + 30, 776, 446] : [box[0] + 25, box[1] + dy + 21, 306, 631] });
+  }
+
+  /* 1. the names, the wall of 62, the question */
+  if (t < S_TIRED) {
+    const out = clamp((S_TIRED - t) / .3), cur = HOOK.filter((x) => t >= x[1] - .05).pop();
+    const cnt = Math.min(62, Math.round(62 * E.out(clamp(t / (NAMES_END + .2)))));
+    h += `<div style="opacity:${out}">`;
+    if (cur && t < NAMES_END) { const p = E.out(clamp((t - cur[1] + .05) / .22)), q = clamp((NAMES_END - t) / .2); const big = 190 - Math.min(70, cur[0].length * 6);
+      h += `<div class="t" style="top:${300 - big / 2}px;font-size:${big}px;letter-spacing:-.05em;opacity:${p * q};transform:translateY(${(1 - p) * 12}px)">${cur[0]}</div>`; }
+    if (t < NAMES_END) h += `<div class="t" style="top:470px;font-size:44px;font-weight:700;opacity:${clamp(t / .3) * clamp((NAMES_END - t) / .2)}"><span class="s">apps you rent:</span> <span class="g" style="font-variant-numeric:tabular-nums">${cnt}</span></div>`;
+    h += wall(t, cnt, { cur: cur && t < NAMES_END ? cur[0] : null });
+    h += T(t, K.howmany - .1, S_TIRED, 170, 100, "How many apps") + T(t, K.howmany + .55, S_TIRED, 282, 100, "do you rent") + T(t, K.justto - .1, S_TIRED, 410, 62, '<span class="g">just to run your business?</span>', { w: 700 });
+    h += T(t, NAMES_END + .1, S_TIRED, 1520, 130, '<span class="g" style="font-variant-numeric:tabular-nums">62</span>') + T(t, NAMES_END + .3, S_TIRED, 1672, 42, '<span class="s">apps Deedmade™ replaces</span>', { w: 600 });
+    h += `</div>`;
+  }
+  /* 2. the tired owner */
+  else if (t < S_BILL) { ai = ["tired", t - S_TIRED, 78, S_TIRED, S_BILL]; labTxt = AI;
+    h += T(t, K.login, S_BILL, 1470, 80, "A login for this.") + T(t, K.bill, S_BILL, 1580, 80, 'A bill <span class="g">for that.</span>'); }
+  /* 3. the card statement: what renting really costs */
+  else if (t < S_LAND) {
+    const a = S_BILL, b = S_LAND, o = E.out(clamp((t - a) / .45)) * clamp((b - t) / .3);
+    let rows = ""; STMT.forEach(([m, w, p], i) => { const s = K.addup + .3 + i * .16, q = E.out(clamp((t - s) / .3));
+      rows += `<div class="row" style="opacity:${q}"><div><div style="font:700 38px I;letter-spacing:-.01em">${m}</div><div style="font:500 27px I;color:#B8C4E4;margin-top:5px">${w} · Recurring</div></div><div style="font:700 40px I;font-variant-numeric:tabular-nums">$${p}</div></div>`; });
+    const tot = E.out(clamp((t - K["365"] + .05) / .4));
+    h += KICK(t, a + .1, b, "WHAT RENTING REALLY COSTS", 150);
+    h += `<div style="position:absolute;left:70px;top:230px;width:940px;height:980px;box-sizing:border-box;padding:40px 46px;border-radius:40px;background:linear-gradient(180deg,#131C3A,#0C1329);box-shadow:0 40px 120px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(255,255,255,.14);opacity:${o};transform:translateY(${(1 - E.out(clamp((t - a) / .45))) * 24}px)">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font:800 44px I;letter-spacing:-.02em">January 2027</div><div style="font:600 28px I;color:#B8C4E4">Card ending 4417</div></div>
+      <div style="font:700 24px I;letter-spacing:.24em;color:#4DB8FF;margin:14px 0 6px">RECURRING CHARGES</div>${rows}
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:26px;opacity:${tot}"><span style="font:700 40px I">Total this month</span><span class="g" style="font:800 78px I;letter-spacing:-.04em;font-variant-numeric:tabular-nums">$361.99</span></div></div>`;
+    ["February 2027", "March 2027", "April 2027"].forEach((m, i) => { const s = K.everymonth - .1 + i * .28, p = E.out(clamp((t - s) / .45));
+      h += `<div style="position:absolute;left:70px;top:${1230 + i * 84 + (1 - p) * 40}px;width:940px;height:74px;box-sizing:border-box;padding:0 46px;border-radius:24px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.12);display:flex;justify-content:space-between;align-items:center;font:600 34px I;color:#DCE4F7;opacity:${p * clamp((b - t) / .3)}"><span>${m} · same six charges</span><span style="font-weight:700;color:#fff;font-variant-numeric:tabular-nums">$361.99</span></div>`; });
+    h += T(t, K.everymonth - .05, b, 1502, 76, "Every month.") + T(t, K.forever - .05, b, 1598, 110, '<span class="g">Forever.</span>');
+    h += T(t, a + .3, b, 1762, 26, '<span style="color:#B8C4E4;letter-spacing:0">Approximate monthly list prices, checked Oct 2026.<br>Check each provider for current pricing.</span>', { w: 500, lh: 1.4 });
+  }
+  /* 4. the landlord */
+  else if (t < S_WHAT) { ai = ["landlord", t - S_LAND, 100, S_LAND, S_WHAT]; labTxt = AI;
+    h += T(t, K.ownnone, S_WHAT, 1500, 104, 'You own: <span class="g">nothing.</span>'); }
+  /* 5. what if all of it became one thing you own */
+  else if (t < IMPL) {
+    const c = E.io(clamp((t - (K.became - .2)) / (IMPL - K.became))), cin = clamp((t - S_WHAT) / .6);
+    h += wall(t, 62, { top: 720, op: (cin * (1 - c) * .9).toFixed(3), sc: lerp(1, .2, c).toFixed(3), oy: 380 });
+    h += `<div style="position:absolute;left:240px;top:800px;width:600px;height:600px;border-radius:50%;background:radial-gradient(closest-side,rgba(77,184,255,.55),rgba(31,79,255,.35) 45%,transparent);opacity:${(c * clamp((IMPL - t) / .5 + .25)).toFixed(3)};transform:scale(${lerp(.4, 1.25, c)})"></div>`;
+    h += T(t, K.whatif - .1, IMPL - .05, 300, 96, "What if all of it…") + T(t, K.became - .05, IMPL - .05, 420, 96, '<span class="g">became one thing<br>you own?</span>', { cls: "wrap" });
+  }
+  /* 6. the reveal */
+  else if (t < B0) { labTxt = t > IMPL + .8 ? REAL : "";
+    h += KICK(t, IMPL + .5, B0, "INTRODUCING") + T(t, K.thisis - .05, B0, 228, 96, 'This is <span class="g">Deedmade™</span>') + SUB(t, K.yourwhole - .05, B0, 372, "Your whole business, on one platform,<br><b style=\"color:#fff\">with your name on it.</b>", 44); }
+  /* 7. the real builder */
+  else if (t < B1) { labTxt = REAL;
+    h += KICK(t, B0 + .1, B1, "THE REAL BUILDER") + T(t, K.watch - .1, B1, 228, 92, 'Watch it become <span class="g">yours.</span>');
+    const steps = [["1", "Tell it what you do", K.tellit], ["2", "Type your name", K.typename], ["3", "Tap a look", K.tapalook]], gone = 1 - clamp((t - (K.thats - .25)) / .25);
+    steps.forEach(([n, s, a], i) => { const p = E.out(clamp((t - a + .05) / .4)), on = t >= a && (i === 2 || t < steps[i + 1][2]);
+      h += `<div style="position:absolute;left:70px;top:${1380 + i * 128}px;width:940px;height:108px;box-sizing:border-box;border-radius:30px;display:flex;align-items:center;gap:26px;padding:0 30px;opacity:${p * gone};background:${on ? "linear-gradient(90deg,#FF6A1A,#FF8F3A)" : "rgba(255,255,255,.07)"};box-shadow:${on ? "0 20px 60px rgba(255,106,26,.3)" : "inset 0 0 0 1.5px rgba(255,255,255,.16)"}"><span style="flex:none;width:60px;height:60px;border-radius:30px;background:${on ? "#fff" : "rgba(255,255,255,.14)"};color:${on ? "#E4530C" : "#fff"};font:800 34px/60px I;text-align:center">${n}</span><span style="font:700 44px I;letter-spacing:-.02em">${s}</span></div>`; });
+    h += T(t, K.thats - .05, B1, 1420, 70, 'Changing <span class="g">live,</span> while you watch.') + SUB(t, K.thats + .5, B1, 1530, "Your website and members app.<br>Free to build. No card.", 42); }
+  /* 8. your website */
+  else if (t < K.ownapp - .2) { const a1 = K.ownapp - .2; labTxt = REAL;
+    h += KICK(t, B1 + .1, a1, "YOUR WEBSITE") + T(t, K.already - .1, a1, 228, 96, 'Have a <span class="g">website?</span>') + SUB(t, K.keepit - .05, a1, 372, 'Keep it, or we <b style="color:#fff">move it over exactly.</b>', 46);
+    h += INSTEAD(t, B1 + .3, a1, ["Squarespace", "Wix", "WordPress", "Webflow"], { css: "width:940px;top:1380px" }) + T(t, K.exactly - .05, a1, 1600, 130, '<span class="g">Exactly.</span>'); }
+  /* 9. app + courses, community, live and calls */
+  else if (t < K.sell - .2) { labTxt = REAL; const s0 = K.ownapp - .2, s1 = K.community - .2, s2 = K.live - .2, s3 = K.sell - .2;
+    if (t < s1) h += KICK(t, s0 + .1, s1, "YOUR MEMBERS") + T(t, K.ownapp - .05, s1, 228, 96, 'Your own <span class="g">app.</span>') + SUB(t, K.ownapp + .6, s1, 372, "With your courses.", 46) + INSTEAD(t, s0 + .2, s1, ["Kajabi", "Teachable", "Thinkific", "Vimeo"]);
+    else if (t < s2) h += KICK(t, s1 + .05, s2, "YOUR MEMBERS") + T(t, s1 + .1, s2, 228, 96, 'Your <span class="g">community.</span>') + INSTEAD(t, s1 + .15, s2, ["Skool", "Circle", "Discord", "Facebook Groups"]);
+    else h += KICK(t, s2 + .05, s3, "FACE TO FACE") + T(t, s2 + .1, s3, 228, 84, 'Live. 1:1 calls. <span class="g">Booking.</span>') + INSTEAD(t, s2 + .2, s3, ["Zoom", "StreamYard", "Calendly", "Acuity"]); }
+  /* 10. sell anything; proposals, invoices, contracts */
+  else if (t < K.coaching - .2) { labTxt = REAL; const s0 = K.sell - .2, s1 = K.proposals - .2, s2 = K.coaching - .2, m1 = K.contracts - .1;
+    if (t < s1) h += KICK(t, s0 + .1, s1, "YOUR SHOP") + T(t, K.sell - .05, s1, 228, 100, 'Sell <span class="g">anything.</span>') + SUB(t, K.products - .05, s1, 376, "Products, downloads, tickets.", 46) + INSTEAD(t, s0 + .3, s1, ["Shopify", "Gumroad", "Stan Store", "Eventbrite"]);
+    else h += KICK(t, s1 + .1, s2, "YOUR CLIENTS") + T(t, K.proposals - .05, m1, 228, 88, 'Proposals & <span class="g">invoices.</span>') + T(t, m1, s2, 228, 88, 'Signed on their <span class="g">phone.</span>') + INSTEAD(t, s1 + .2, s2, ["FreshBooks", "DocuSign", "Typeform"]); }
+  /* 11. the coach and the team */
+  else if (t < K.email - .2) { labTxt = REAL; const a = K.coaching - .2, b = K.email - .2, m2 = K.family - .2;
+    h += KICK(t, a + .1, b, "YOUR TEAM") + T(t, K.coaching - .05, K.registration - .1, 228, 96, 'Coaching a <span class="g">team?</span>') + T(t, K.registration - .1, b, 228, 76, 'Registration. Practices.<br>Games. <span class="g">Scores.</span>', { lh: 1.12 });
+    h += INSTEAD(t, a + .5, m2, ["SportsEngine", "TeamSnap", "Google Forms"]) + LEFT(t, K.family - .1, b, 'Every family in the loop,<br>right on their <span class="g">phone.</span>'); }
+  /* 12. email; bring every member */
+  else if (t < K.sale - .2) { labTxt = REAL; const a = K.email - .2, m = K.bring - .25, b = K.sale - .2;
+    if (t < m) h += KICK(t, a + .1, m, "YOUR LIST") + T(t, K.email - .05, m, 228, 88, 'Email that <span class="g">runs itself.</span>') + INSTEAD(t, a + .2, m, ["Mailchimp", "Kit", "ActiveCampaign", "Flodesk"]);
+    else h += KICK(t, m + .05, b, "MOVING IN") + T(t, m + .05, b, 228, 92, 'Bring <span class="g">every member.</span>') + INSTEAD(t, m + .1, b, ["Skool", "Kajabi", "Patreon", "Circle"]); }
+  /* 13. zero percent */
+  else if (t < K.runall - .2) { const b = K.runall - .2, z = K.zero - .05;
+    h += T(t, K.sale - .05, b, 330, 72, 'And when you make a <span class="g">sale?</span>');
+    h += T(t, z, b, 560, 440, '<span class="g">0%</span>', { css: "letter-spacing:-.07em;line-height:1;" }) + T(t, z + .35, b, 1040, 56, "of your sales to Deedmade™", { w: 700 });
+    h += T(t, K.everydollar - .05, b, 1280, 88, 'Every dollar goes <span class="g">to you.</span>');
+    h += T(t, z + .5, b, 1700, 28, '<span style="color:#DCE4F7;letter-spacing:0">Payments go to your own Stripe or Whop account.<br>Their card processing fees apply.</span>', { w: 500, lh: 1.4 }); }
+  /* 14. run it all from one place */
+  else if (t < K.everything - .3) { labTxt = REAL; const a = K.runall - .2, b = K.everything - .3;
+    h += KICK(t, a + .1, b, "YOUR OWNER'S PORTAL") + T(t, K.runall - .05, b, 228, 84, 'Run it all from <span class="g">one place.</span>') + LEFT(t, K.justtype - .05, b, 'Just type what<br>you <span class="g">want to do.</span>', 56); }
+  /* 15. everything, included */
+  else if (t < K.weknow - .2) { const a = K.everything - .3, b = K.weknow - .2, n = DATA.feats.length, w = (b - a) * .7;
+    h += T(t, K.everything - .1, b, 196, 92, 'Everything. <span class="g">Included.</span>');
+    h += `<div style="position:absolute;left:50px;right:50px;top:400px;display:flex;flex-wrap:wrap;justify-content:center;gap:14px 26px;font:600 31px/1.25 I;color:#DCE4F7;opacity:${clamp((b - t) / .25)}">` + DATA.feats.map((f, i) => { const s = a + (i / n) * w + ((i * 37) % 11) * .02; return `<span style="opacity:${(.14 + .86 * clamp((t - s) / .25)).toFixed(3)}">${f}</span>`; }).join("") + `</div>`; }
+  /* 16. we know... the new definition */
+  else if (t < K.priced - .2) { const b = K.priced - .2, c = K.changing - .3;
+    h += T(t, K.weknow - .1, c, 720, 130, "We know.") + SUB(t, K.toogood - .05, c, 890, "It sounds too good to be true.", 56);
+    if (t >= c) { const morph = E.io(clamp((t - K.owner) / .5)), strike = E.out(clamp((t - (K.entrepreneur + .5)) / .5)), o = clamp((t - c) / .4) * clamp((b - t) / .25), two = E.out(clamp((t - K.owner - .3) / .5));
+      h += KICK(t, K.changing - .1, b, "NEW DEFINITION", 500);
+      h += `<div style="position:absolute;left:80px;right:80px;top:600px;opacity:${o}">
+        <div style="font:800 112px/1.1 I;letter-spacing:-.04em;white-space:nowrap">entrepre<span style="position:relative;display:inline-block"><span style="visibility:hidden">${morph > .5 ? "owner" : "neur"}</span><span style="position:absolute;left:0;top:0;opacity:${1 - morph}">neur</span><span class="g" style="position:absolute;left:0;top:0;opacity:${morph}">owner</span></span></div>
+        <div style="margin-top:22px;font:500 38px I;color:#B8C4E4">${morph < .5 ? "/ˌän-trə-prə-ˈnər/" : "/ˌän-trə-prə-ˈō-nər/"} &nbsp;·&nbsp; <i>noun</i></div>
+        <div style="margin-top:56px;font:600 50px/1.3 I;color:rgba(220,228,247,${1 - .4 * strike});text-decoration:line-through;text-decoration-thickness:5px;text-decoration-color:rgba(255,106,26,${strike})">1. Someone who rents a dozen apps, pays a dozen bills, and owns none of them.</div>
+        <div style="margin-top:50px;font:700 60px/1.25 I;opacity:${two};transform:translateY(${(1 - two) * 20}px)">2. Someone who <span class="g">owns</span> their whole business.</div></div>`; } }
+  /* 17. a no-brainer */
+  else if (t < K.accounts - .2) { const e = K.accounts - .2, a = E.out(clamp((t - K.whypay) / 1.1)), b = E.out(clamp((t - K.ownitall) / 1.0)), o = clamp((e - t) / .25);
+    h += T(t, K.priced - .05, e, 230, 100, 'Priced to be a<br><span class="g">no-brainer.</span>', { lh: 1.08 });
+    h += `<div style="position:absolute;left:90px;right:90px;top:700px;opacity:${o}">
+      <div style="font:600 40px I;color:#DCE4F7;opacity:${a}">Renting Kajabi alone, one year</div>
+      <div style="margin-top:20px;height:124px;width:${Math.round(900 * a)}px;opacity:${a > .03 ? 1 : 0};border-radius:24px;background:linear-gradient(90deg,#33405F,#55658F);display:flex;align-items:center;justify-content:flex-end;padding-right:34px;box-sizing:border-box;font:800 64px I;overflow:hidden;white-space:nowrap">${a > .5 ? "~$2,988" : ""}</div>
+      <div style="margin-top:70px;font:600 40px I;color:#DCE4F7;opacity:${b}">Owning <b style="color:#fff">everything</b> with Deedmade™</div>
+      <div style="margin-top:20px;height:124px;width:${Math.round(700 * b)}px;opacity:${b > .03 ? 1 : 0};border-radius:24px;background:linear-gradient(90deg,#FF6A1A,#FF8F3A);display:flex;align-items:center;padding-left:34px;box-sizing:border-box;font:800 54px I;white-space:nowrap;overflow:hidden;box-shadow:0 20px 60px rgba(255,106,26,.3)">${b > .6 ? "Less. And it’s yours." : ""}</div></div>`;
+    h += T(t, K.kajabialone - .4, e, 1330, 60, 'Why rent, when you can<br><span class="g">own it for less?</span>', { lh: 1.15 });
+    h += T(t, K.whypay, e, 1700, 26, '<span style="color:#B8C4E4;letter-spacing:0">Kajabi Growth, billed monthly: about $249 a month (list price, checked Oct 2026).<br>Our price and payment options: deedmade.com</span>', { w: 500, lh: 1.4 }); }
+  /* 18. the barber: your own accounts */
+  else if (t < K.buildfree - .2) { const a = K.accounts - .2, b = K.buildfree - .2; ai = ["barber", (t - a) * .95, 141, a, b]; labTxt = AI;
+    h += T(t, K.accounts, K.nobody - .1, 1490, 88, 'On <span class="g">your own</span> accounts.') + T(t, K.nobody - .1, K.yours - .1, 1490, 80, 'Nobody can <span class="g">switch it off.</span>') + T(t, K.yours - .1, b, 1470, 130, 'It’s <span class="g">yours.</span>'); }
+  /* 19. the risk, gone */
+  else if (t < K.stop - .2) { const e = K.stop - .2; let y = 370;
+    CHECK.forEach(([tx, a], i) => { const p = E.out(clamp((t - a + .1) / .5)), c = E.out(clamp((t - a - .1) / .35)), two = i === 1 || i === 3;
+      h += `<div style="position:absolute;left:80px;right:70px;top:${y}px;display:flex;align-items:center;gap:36px;opacity:${p * clamp((e - t) / .3)};transform:translateY(${(1 - p) * 18}px)"><div style="flex:none;width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,#1F4FFF,#00A6FF);box-shadow:0 14px 44px rgba(31,79,255,.45);font:800 54px/96px I;text-align:center;opacity:${c}">✓</div><div style="font:800 ${two ? 60 : 68}px/1.14 I;letter-spacing:-.03em">${tx}</div></div>`;
+      y += two ? 290 : 230; }); }
+  /* 20. stop renting, own it, the end card */
+  else { const a = K.buildyours - .15, up = E.io(clamp((t - a) / .7)), st = (d) => E.out(clamp((t - a - d) / .6));
+    const p1 = E.out(clamp((t - K.stop + .05) / .35)), p2 = E.out(clamp((t - K.ownit + .05) / .35));
+    h += `<div style="position:absolute;left:0;right:0;top:500px;display:flex;justify-content:center;align-items:flex-start;opacity:${st(0)}"><img src="/assets/deedmade-logo-white.svg" style="width:700px"><span style="font:700 40px I;margin:2px 0 0 8px">™</span></div>`;
+    h += `<div class="t" style="top:${lerp(820, 760, up)}px;font-size:${lerp(124, 108, up)}px;line-height:1.08"><span style="opacity:${p1};display:inline-block">Stop renting.</span><br><span class="g" style="opacity:${p2};display:inline-block">Own it.</span></div>`;
+    h += `<div class="cta" style="top:1090px;opacity:${st(.2)};transform:translateX(-50%) translateY(${(1 - st(.2)) * 16}px)">Build yours free · deedmade.com</div>`;
+    h += `<div class="t wrap" style="top:1290px;font-size:40px;font-weight:600;line-height:1.35;opacity:${st(.45)}"><span class="s">No credit card until you’ve tested and approved it.<br>Flexible ways to pay.</span></div>`; }
+
+  if (ai) { const [name, sec, n, a, b] = ai; await setImg($("aiimg"), `/gen/${name}/f${pad(Math.min(n - 1, Math.max(0, Math.round(sec * 30))))}.jpg`); aiEl.style.opacity = (clamp((t - a) / .3) * clamp((b - t) / .25)).toFixed(3); boxes.push({ name: "card", x: 40, y: 120, w: 1000, h: 1278 }); } else aiEl.style.opacity = 0;
+  dom.innerHTML = h; lab.innerHTML = labTxt; lab.style.opacity = labTxt ? 1 : 0;
+  $("black").style.opacity = clamp((t - (DUR - 1.5)) / 1.35);
+  const imgs = [...dom.querySelectorAll("img")]; await Promise.all(imgs.map((i) => i.decode().catch(() => {})));
+  window.BOXES = boxes;
+};
+await document.fonts.ready; await Promise.all([500, 600, 700, 800].map((w) => document.fonts.load(`${w} 40px I`)));
+await Promise.all([...document.querySelectorAll("img.d")].map((i) => i.decode()));
+window.READY = true;
+</script>
